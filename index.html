@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hazel: Book your nails</title>
+<meta name="claude:search" content="Clickable prototype of a nail studio website in burgundy and gold. Clients choose a service, pick a free slot, and get a status page. A demo dashboard lets the owner accept or decline requests. Four logo styles can be switched. Uses sample data only.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:title" content="Hazel: Book your nails"><meta property="og:description" content="Gel, acrylics, pedicures and lashes. Pick a time and request your slot."><meta property="og:image" content="https://hazels-nail-parlor.github.io/images/hero.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="logo" id="logo"></div><button class="btn" data-go="book">Book now</button></header>
+<main>
+<div id="v-home">
+  <div class="hero"><div class="w"><h1>Nails, done beautifully</h1><p>Gel, acrylics, pedicures and lashes. Pick a time that suits you, no sign-up needed.</p><button class="btn" data-go="book">Book your slot</button></div></div>
+  <div class="w">
+    <section><h2>Services</h2><div class="tiles"><div class="tile" style="--img:url(images/gel.jpg)"><span>Gel</span></div><div class="tile" style="--img:url(images/acrylic.jpg)"><span>Acrylic</span></div><div class="tile" style="--img:url(images/pedicure.jpg)"><span>Pedicure</span></div><div class="tile" style="--img:url(images/lashes.jpg)"><span>Lashes</span></div></div></section>
+    <section><h2>How it works</h2><div class="how"><div class="card"><b>1. Choose</b><br>Pick your service, a day and a free time.</div><div class="card"><b>2. Request</b><br>Send it with your name and number. No sign-up.</div><div class="card"><b>3. Confirmed</b><br>Hazel confirms, and your private link shows the status.</div></div></section>
+    <section><h2>Gallery</h2><div class="tiles g3" id="gal"></div></section>
+    <section><h2>Reviews</h2><div class="rev">“Sample review goes here. Her real client reviews will replace this.”<b>Client name</b></div><div class="rev">“Another happy client.”<b>Client name</b></div></section>
+    <section id="book"><h2>Book</h2>
+      <div class="step" data-s="1"><label>Service</label><div class="chips" id="svc"></div>
+      <div class="chips"><button class="chip" id="two" aria-pressed="false">+ Add a second session</button></div>
+      <div id="svc2wrap" hidden><label>Second session</label><div class="chips" id="svc2"></div></div></div>
+      <div class="step" data-s="2"><label>Day</label><div class="days" id="days"></div>
+      <p class="note" id="alt" hidden>I usually work Tuesday to Saturday. Other days are by arrangement, so tell me what suits you in the notes and I’ll confirm.</p>
+      <div id="slotWrap" hidden><label>Time</label><div class="chips" id="slots"></div><p class="note" id="slotNote" hidden>Two sessions take back-to-back slots, so only times with two free slots show.</p></div></div>
+      <div class="step" data-s="3"><label for="nm">Name</label><input id="nm" autocomplete="name" maxlength="80">
+      <label for="ph">Phone</label><input id="ph" type="tel" autocomplete="tel" maxlength="30" placeholder="e.g. 0999 123 456">
+      <label for="em">Email (optional)</label><input id="em" type="email" autocomplete="email" maxlength="120">
+      <label for="nt">Notes (optional)</label><input id="nt" maxlength="500" placeholder="Design ideas, allergies, or the time that suits you">
+      <label for="fi">Design photos (optional, up to 3)</label><input id="fi" type="file" accept="image/*" multiple><p class="cap">Show Hazel the design you want. Only she can see them.</p>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" id="send" style="width:100%">Request booking</button></div>
+    </section>
+    <section><h2>Already booked?</h2><div class="card"><button class="btn o" id="fb">Find my booking</button><div id="fbp" hidden style="margin-top:12px"><label for="fr">Reference code</label><input id="fr" placeholder="NB-4K7Q"><label for="fp">Phone number</label><input id="fp" type="tel"><button class="btn" id="fgo">Find</button><p class="err" id="fe"></p></div></div></section>
+    <section><h2>Good to know</h2><details><summary>Can I bring a friend?</summary><p>Yes. Add a second session and book back-to-back slots, or book separately.</p></details><details><summary>Can I change my booking?</summary><p>Yes, from your private link, up to 24 hours before. After that, message me on WhatsApp.</p></details><details><summary>Running late?</summary><p>Message me as soon as you can. Placeholder: Hazel will set her late policy.</p></details><details><summary>Do you remove old sets?</summary><p>Yes, choose a soak off when you book.</p></details></section>
+    <section><h2>Find us</h2><div class="card"><b>Tuesday to Saturday</b><br>Sundays and other days by arrangement.<br>Location and map go here.<div class="row"><a class="btn o" id="wa" href="#" style="text-decoration:none;display:inline-flex;align-items:center">WhatsApp</a><a class="btn o" id="ig" href="#" style="text-decoration:none;display:inline-flex;align-items:center">Instagram</a><a class="btn o" id="tt" href="#" hidden style="text-decoration:none;display:inline-flex;align-items:center">TikTok</a></div></div></section>
+  </div>
+</div>
+
+</main>
+<button class="btn sticky" id="stick" data-go="book">Book now</button>
+
+
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var SV=["Gel","Acrylic","Pedicure","Lashes"], SLOTS=["10:00","12:00","14:00","16:00"], WORK=[2,3,4,5,6];
+var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var DAYS_AHEAD=28,TAKEN={},BK=[], BLOCK={}, mine=null, S={s1:null,s2:null,two:false,date:null,start:null};
+var key=function(d){return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()};
+var fmt=function(d){return DN[d.getDay()]+" "+d.getDate()+" "+MN[d.getMonth()]};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function only(p,b){Array.prototype.forEach.call(p.querySelectorAll("button"),function(c){c.setAttribute("aria-pressed",c===b?"true":"false")})}
+
+/* logos */
+var LOGOS=[
+ function(){return '<svg viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="20" stroke="#b8914a" stroke-width="2"/><text x="22" y="28" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" font-weight="600" fill="#6b1d2f">H</text></svg>'},
+ function(){return 'Hazel'},
+ function(){return '<svg viewBox="0 0 34 44" fill="none"><path d="M17 2C10 2 5 12 5 24c0 10 5 18 12 18s12-8 12-18C29 12 24 2 17 2Z" stroke="#6b1d2f" stroke-width="2.5"/><path d="M12 14c.6-3 2.2-5.5 4-6.6" stroke="#b8914a" stroke-width="2.5" stroke-linecap="round"/></svg><span>Hazel</span>'},
+ function(){return 'Hazel<small>NAILS · LASHES</small>'}
+];
+function setLogo(n){var e=$("logo");e.className="logo "+(n===1?"l2":n===3?"l4":"");e.innerHTML=LOGOS[n]()}
+
+/* views */
+function show(){}
+document.addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(g)$("book").scrollIntoView()});
+
+/* chips */
+SV.forEach(function(s){var b=el("button","chip",s);b.type="button";b.setAttribute("aria-pressed","false");b.onclick=function(){S.s1=s;only($("svc"),b)};$("svc").appendChild(b);
+ var c=el("button","chip",s);c.type="button";c.setAttribute("aria-pressed","false");c.onclick=function(){S.s2=s;only($("svc2"),c)};$("svc2").appendChild(c)});
+$("two").onclick=function(){S.two=!S.two;this.setAttribute("aria-pressed",S.two);$("svc2wrap").hidden=!S.two;$("slotNote").hidden=!S.two;if(!S.two)S.s2=null;drawSlots()};
+
+/* availability */
+function takenIdx(d){return TAKEN[iso(d)]||[]}
+function drawSlots(){var box=$("slots");box.innerHTML="";if(!S.date)return;var need=S.two?2:1,tk=takenIdx(S.date);
+  SLOTS.forEach(function(t,i){var ok=true;for(var j=0;j<need;j++)if(i+j>=SLOTS.length||tk.indexOf(i+j)>-1)ok=false;
+    var b=el("button","chip",t);b.type="button";b.disabled=!ok;b.setAttribute("aria-pressed",S.start===i);b.onclick=function(){S.start=i;only(box,b)};box.appendChild(b)})}
+var today=new Date();today.setHours(0,0,0,0);
+function buildDays(){$("days").innerHTML="";for(var n=1;n<=DAYS_AHEAD;n++)(function(){var d=new Date(today);d.setDate(today.getDate()+n);var w=WORK.indexOf(d.getDay())>-1;
+  var b=el("button","day"+(w?"":" alt"));b.type="button";b.setAttribute("aria-pressed","false");[[DN[d.getDay()],"small"],[d.getDate(),"b"],[MN[d.getMonth()],"small"]].forEach(function(x){b.appendChild(el(x[1],"",x[0]))});
+  b.onclick=function(){S.date=d;S.start=w?null:0;only($("days"),b);$("alt").hidden=w;$("slotWrap").hidden=!w;drawSlots()};$("days").appendChild(b)})()}buildDays();
+
+function bad(x,msg){$("err").textContent=msg;if(x){x.classList.add("bad");try{x.scrollIntoView({behavior:"smooth",block:"center"});if(x.focus&&x.tagName==="INPUT")x.focus({preventScroll:true})}catch(e){}}}
+document.addEventListener("input",function(e){if(e.target.classList)e.target.classList.remove("bad")});
+function shrink(f){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no()},"image/jpeg",.8)};im.onerror=no;im.src=u})}
+function upload(tok,files){return Promise.all(files.map(function(f,i){return shrink(f).then(function(b){return fetch(CFG.SB_URL+"/storage/v1/object/inspo/"+tok+"/"+(i+1)+".jpg",{method:"POST",headers:{apikey:CFG.SB_KEY,Authorization:"Bearer "+CFG.SB_KEY,"Content-Type":"image/jpeg"},body:b})}).then(function(r){return r.ok}).catch(function(){return false})})).then(function(a){return a.every(Boolean)})}
+$("send").onclick=function(){
+  var nm=$("nm").value.trim(),ph=$("ph").value.trim(),em=$("em").value.trim(),nt=$("nt").value.trim(),files=Array.prototype.slice.call($("fi").files||[]);
+  var w=S.date&&WORK.indexOf(S.date.getDay())>-1,digits=ph.replace(/\D/g,"");
+  $("err").textContent="";Array.prototype.forEach.call(document.querySelectorAll(".bad"),function(x){x.classList.remove("bad")});
+  if(!S.s1)return bad($("svc"),"Choose a service.");
+  if(S.two&&!S.s2)return bad($("svc2"),"Choose your second session.");
+  if(!S.date)return bad($("days"),"Pick a day.");
+  if(w&&S.start==null)return bad($("slots"),"Pick a time.");
+  if(!w&&!nt)return bad($("nt"),"That day is by arrangement. Tell me what time suits you in the notes.");
+  if(nm.length<2)return bad($("nm"),"Please enter your name.");
+  if(!/^[+()\d\s-]+$/.test(ph)||digits.length<7||digits.length>15)return bad($("ph"),"Please enter a valid phone number, like 0999 123 456 or +265 999 123 456.");
+  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return bad($("em"),"That email doesn’t look right. Check it, or leave it empty.");
+  if(files.length>3)return bad($("fi"),"Please choose up to 3 photos.");
+  var btn=$("send");btn.disabled=true;btn.textContent="Sending…";
+  rpc("create_booking",{p_name:nm,p_phone:ph,p_email:em||null,p_service:S.s1,p_service2:S.two?S.s2:null,p_notes:w?(nt||null):null,p_day:iso(S.date),p_slot:w?S.start:null,p_preferred:w?null:nt}).then(function(r){
+    var row=Array.isArray(r)?r[0]:r,tok=row.out_token;try{localStorage.setItem("hz_token",tok)}catch(e){}
+    var go=function(ok){location.href="booking.html?t="+tok+(ok?"":"&up=fail")};
+    if(files.length){btn.textContent="Uploading photos…";upload(tok,files).then(go)}else go(true)
+  }).catch(function(e){btn.disabled=false;btn.textContent="Request booking";
+    var M={slot_taken:"Sorry, that time was just taken. Please pick another.",too_many:"Too many requests. Please try again later or message Hazel.",bad_day:"That day isn’t available. Please pick another day.",bad_service:"Please choose a service again."},m=M[e.message];
+    if(!m)m=e instanceof TypeError?"Can’t reach the server. Check your internet and try again.":/check constraint/.test(e.message)?"Some details look invalid. Please check your name and phone number.":"Something went wrong on our side. Please try again or message Hazel.";
+    $("err").textContent=m;if(e.message==="slot_taken"){S.start=null;loadTaken()}})};
+
+setLogo(2);
+/* ---- extras ---- */
+var WA_NUMBER=CFG.WA,IG_HANDLE=CFG.IG,TT_HANDLE=CFG.TT;
+$("tt").hidden=!TT_HANDLE;if(TT_HANDLE)$("tt").href="https://www.tiktok.com/@"+TT_HANDLE;
+$("wa").href=WA_NUMBER?"https://wa.me/"+WA_NUMBER:"#";$("ig").href=IG_HANDLE?"https://instagram.com/"+IG_HANDLE:"#";
+$("fb").onclick=function(){$("fbp").hidden=!$("fbp").hidden};
+$("fgo").onclick=function(){$("fe").textContent="";rpc("find_booking",{p_ref:$("fr").value,p_phone:$("fp").value}).then(function(t){if(t){try{localStorage.setItem("hz_token",t)}catch(e){}location.href="booking.html?t="+t}else $("fe").textContent="No booking found. Check the code and phone number."}).catch(function(e){$("fe").textContent=e.message==="too_many"?"Too many tries. Please wait a few minutes.":"Something went wrong. Please try again."})};
+try{var tk=localStorage.getItem("hz_token");if(tk){var va=el("a","btn","View my last booking");va.href="booking.html?t="+tk;va.style.cssText="text-decoration:none;display:inline-flex;align-items:center;margin-left:8px";$("fb").parentNode.insertBefore(va,$("fbp"))}}catch(e){}
+
+/* sticky button */
+var cur="home",bv=false;function sync(){$("stick").hidden=bv||cur!=="home"}
+
+if(window.IntersectionObserver){new IntersectionObserver(function(e){bv=e[0].isIntersecting;sync()}).observe($("book"))}
+
+/* staged focus */
+var last=1;
+function stage(){var w=S.date&&WORK.indexOf(S.date.getDay())>-1,
+ d1=S.s1&&(!S.two||S.s2),d2=d1&&S.date&&(!w||S.start!=null),n=!d1?1:!d2?2:3;
+ Array.prototype.forEach.call(document.querySelectorAll(".step"),function(x){x.classList.toggle("dim",+x.dataset.s>n)});
+ if(n>last&&!matchMedia("(prefers-reduced-motion:reduce)").matches){var t=document.querySelector('.step[data-s="'+n+'"]');setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"})},250)}
+ last=n}
+document.addEventListener("click",function(){setTimeout(stage,0)});stage();
+
+/* gallery expand */
+$("gal").addEventListener("click",function(e){var c=e.target.closest(".cell"),im=c&&c.querySelector("img");if(!im)return;
+ var r=c.getBoundingClientRect(),o=el("div","lb"),b=new Image();b.src=im.src;b.alt="";o.appendChild(b);document.body.appendChild(o);
+ var reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ function close(){if(reduce||!b.animate){o.remove();return}var f=b.getBoundingClientRect();b.animate([{transform:"none"},{transform:"translate("+(r.left+r.width/2-f.left-f.width/2)+"px,"+(r.top+r.height/2-f.top-f.height/2)+"px) scale("+r.width/f.width+")"}],{duration:300,easing:"ease-in"}).onfinish=function(){o.remove()}}
+ o.onclick=close;document.addEventListener("keydown",function k(ev){if(ev.key==="Escape"){close();document.removeEventListener("keydown",k)}});
+ b.decode().catch(function(){}).then(function(){if(reduce||!b.animate)return;var f=b.getBoundingClientRect();b.animate([{transform:"translate("+(r.left+r.width/2-f.left-f.width/2)+"px,"+(r.top+r.height/2-f.top-f.height/2)+"px) scale("+r.width/f.width+")"},{transform:"none"}],{duration:380,easing:"cubic-bezier(.2,.7,.2,1)"})})});
+
+/* masked scroll reveal (scroll-position based, no observer) */
+var rvEls=Array.prototype.slice.call(document.querySelectorAll(".tile,.cell,section>h2,.rev,.how .card,details")),tick=false;
+rvEls.forEach(function(x){x.classList.add("rv")});
+function reveal(){tick=false;var h=innerHeight*0.92;rvEls=rvEls.filter(function(x){if(x.getBoundingClientRect().top<h){x.classList.add("in");return false}return true})}
+function req(){if(!tick){tick=true;requestAnimationFrame(reveal)}}
+addEventListener("scroll",req,{passive:true});addEventListener("resize",req);addEventListener("load",req);reveal();setTimeout(reveal,400);
+setTimeout(function(){rvEls.forEach(function(x){if(x.getBoundingClientRect().top<innerHeight*2)x.classList.add("in")})},3000);
+
+/* ---- live data ---- */
+function p2(n){return(n<10?"0":"")+n}
+function iso(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function loadTaken(){var a=new Date(today);a.setDate(a.getDate()+1);var b=new Date(today);b.setDate(b.getDate()+DAYS_AHEAD);
+  return rpc("get_taken",{p_from:iso(a),p_to:iso(b)}).then(function(rows){TAKEN={};rows.forEach(function(x){(TAKEN[x.day]=TAKEN[x.day]||[]).push(x.slot)});drawSlots()}).catch(function(){})}
+rpc("get_settings").then(function(r){var x=r&&r[0];if(x){SLOTS=x.slot_times;WORK=x.work_days;DAYS_AHEAD=x.days_ahead;buildDays()}}).catch(function(){}).then(loadTaken);
+</script>
+</body>
+</html>
