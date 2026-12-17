@@ -47,7 +47,7 @@ section{padding:34px 0}
 .how{display:grid;gap:10px}.how .card{margin:0}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}summary{cursor:pointer;font-weight:600}details p{margin:8px 0 0;color:var(--mute);font-size:15px}
 .sticky{position:fixed;right:14px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:8;box-shadow:0 6px 18px rgba(60,10,25,.35)}
-.rv{clip-path:inset(0 0 100% 0);opacity:0;transform:translateY(14px);transition:clip-path .8s cubic-bezier(.2,.7,.2,1),opacity .8s,transform .8s}.rv.in{clip-path:inset(0);opacity:1;transform:none}
+.rv{clip-path:inset(0 0 100% 0);opacity:0;transform:translateY(28px);transition:clip-path 1.1s cubic-bezier(.2,.7,.2,1),opacity .9s,transform 1.1s cubic-bezier(.2,.7,.2,1)}.rv.in{clip-path:inset(0);opacity:1;transform:none}
 .cell{cursor:zoom-in}.lb{position:fixed;inset:0;background:rgba(25,6,12,.88);z-index:20;display:flex;align-items:center;justify-content:center}.lb img{max-width:92vw;max-height:84vh;border-radius:16px}
 @media (min-width:900px){.how{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){.rv{clip-path:none;opacity:1;transform:none;transition:none}.step{transition:none}html{scroll-behavior:auto}}
@@ -83,11 +83,16 @@ main{padding-bottom:110px}
 .wk .dl{flex:0 0 96px;white-space:nowrap}.card a{color:var(--wine);font-weight:500}.card h2{font-size:26px;margin-bottom:12px}
 @media (min-width:900px){.sl{max-width:140px}}
 .wknav .btn{width:48px;height:48px;padding:0;min-height:48px;display:inline-grid;place-items:center}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-#app.anim .card,#app.anim .stat,#app.anim .tabs,#app.anim .chips{animation:rise .38s cubic-bezier(.2,.7,.2,1) both}
-#app.anim .stat:nth-child(2){animation-delay:60ms}#app.anim .stat:nth-child(3){animation-delay:120ms}
+#app.anim .card,#app.anim .stat,#app.anim .tabs,#app.anim .chips{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+#app.anim .stat:nth-child(2){animation-delay:90ms}#app.anim .stat:nth-child(3){animation-delay:180ms}
 #toast:not([hidden]){animation:rise .25s ease both}
 .row img{animation:fade .4s ease both}
 .btn,.chip,.tab,.sl{transition:transform .15s,background .25s,color .25s,border-color .25s,opacity .2s}.btn:active,.chip:active,.sl:active,.tab:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){#app.anim .card,#app.anim .stat,#app.anim .tabs,#app.anim .chips,#toast,.row img{animation:none!important}.btn,.chip,.tab,.sl{transition:none}}
+.bk{padding:0;overflow:hidden}.bk .hd{padding:14px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}.bk .hd:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;border-radius:18px}
+.bk .chev{color:var(--mute);display:inline-grid;transition:transform .45s cubic-bezier(.2,.7,.2,1)}.bk.open .chev{transform:rotate(180deg)}
+.bk .cb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.7,.2,1)}.bk.open .cb{grid-template-rows:1fr}
+.bk .cb>div{overflow:hidden;min-height:0}.bk .cbi{padding:0 16px 16px;opacity:0;transform:translateY(-8px);transition:opacity .4s .12s,transform .45s .12s}.bk.open .cbi{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.bk .cb,.bk .cbi,.bk .chev{transition:none}}
