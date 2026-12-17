@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:title" content="Hazel: Book your nails"><meta property="og:description" content="Gel, acrylics, pedicures and lashes. Pick a time and request your slot."><meta property="og:image" content="https://hazels-nail-parlor.github.io/images/hero.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn" data-go="book">Book now</button></header>
@@ -19,7 +19,7 @@
     <section><h2>Services</h2><div class="tiles"><div class="tile" style="--img:url(images/gel.jpg)"><span>Gel</span></div><div class="tile" style="--img:url(images/acrylic.jpg)"><span>Acrylic</span></div><div class="tile" style="--img:url(images/pedicure.jpg)"><span>Pedicure</span></div><div class="tile" style="--img:url(images/lashes.jpg)"><span>Lashes</span></div></div></section>
     <section><h2>How it works</h2><div class="how"><div class="card"><b>1. Choose</b><br>Pick your service, a day and a free time.</div><div class="card"><b>2. Request</b><br>Send it with your name and number. No sign-up.</div><div class="card"><b>3. Confirmed</b><br>Hazel confirms, and your private link shows the status.</div></div></section>
     <section><h2>Gallery</h2><div class="tiles g3" id="gal"></div></section>
-    <section><h2>Reviews</h2><div class="rev">“Sample review goes here. Her real client reviews will replace this.”<b>Client name</b></div><div class="rev">“Another happy client.”<b>Client name</b></div></section>
+    <section><h2>Reviews</h2><div class="revs"><div class="rev">“Sample review goes here. Her real client reviews will replace this.”<b>Client name</b></div><div class="rev">“Another happy client.”<b>Client name</b></div></div></section>
     <section id="book"><h2>Book</h2>
       <div class="step" data-s="1"><label>Service</label><div class="chips" id="svc"></div>
       <div class="chips"><button class="chip" id="two" aria-pressed="false">+ Add a second session</button></div>
@@ -46,8 +46,8 @@
 
 
 
-<script src="config.js"></script>
-<script src="api.js"></script>
+<script src="config.js?v=7"></script>
+<script src="api.js?v=7"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
 var SV=["Gel","Acrylic","Pedicure","Lashes"], SLOTS=["10:00","12:00","14:00","16:00"], WORK=[2,3,4,5,6];
@@ -144,6 +144,8 @@ $("gal").addEventListener("click",function(e){var c=e.target.closest(".cell"),im
  o.onclick=close;document.addEventListener("keydown",function k(ev){if(ev.key==="Escape"){close();document.removeEventListener("keydown",k)}});
  b.decode().catch(function(){}).then(function(){if(reduce||!b.animate)return;var f=b.getBoundingClientRect();b.animate([{transform:"translate("+(r.left+r.width/2-f.left-f.width/2)+"px,"+(r.top+r.height/2-f.top-f.height/2)+"px) scale("+r.width/f.width+")"},{transform:"none"}],{duration:380,easing:"cubic-bezier(.2,.7,.2,1)"})})});
 
+var GR=["#6b1d2f,#a8445a","#b8914a,#e6cf9a","#3a1520,#6b1d2f","#8a2c42,#d4b06a","#4a1220,#b8914a","#a8445a,#f1d9a4"];
+GR.forEach(function(g,i){var c=el("div","cell");c.style.background="linear-gradient(150deg,"+g+")";c.innerHTML='<svg viewBox="0 0 34 44" fill="none"><path d="M17 2C10 2 5 12 5 24c0 10 5 18 12 18s12-8 12-18C29 12 24 2 17 2Z" stroke="#fff" stroke-width="2.5"/></svg>';var im=new Image();im.alt="";im.src="images/gallery-"+(i+1)+".jpg";im.onload=function(){c.querySelector("svg").style.display="none";c.appendChild(im)};$("gal").appendChild(c)});
 /* masked scroll reveal (scroll-position based, no observer) */
 var rvEls=Array.prototype.slice.call(document.querySelectorAll(".tile,.cell,section>h2,.rev,.how .card,details")),tick=false;
 rvEls.forEach(function(x){x.classList.add("rv")});

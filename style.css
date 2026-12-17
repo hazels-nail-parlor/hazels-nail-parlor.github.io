@@ -51,7 +51,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:14px;p
 .cell{cursor:zoom-in}.lb{position:fixed;inset:0;background:rgba(25,6,12,.88);z-index:20;display:flex;align-items:center;justify-content:center}.lb img{max-width:92vw;max-height:84vh;border-radius:16px}
 @media (min-width:900px){.how{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){.rv{clip-path:none;opacity:1;transform:none;transition:none}.step{transition:none}html{scroll-behavior:auto}}
-@media (min-width:900px){header{max-width:1000px}.w{max-width:1000px}.tiles{grid-template-columns:repeat(4,1fr)}.hero{padding:96px 0 84px}.hero h1{font-size:76px}.hero p{max-width:460px;font-size:18px}#book,#v-status,#v-dash{max-width:520px;margin-left:auto;margin-right:auto}.rev{display:inline-block;width:49%;vertical-align:top}}
+@media (min-width:900px){header{max-width:1000px}.w{max-width:1000px}.tiles{grid-template-columns:repeat(4,1fr)}.hero{padding:96px 0 84px}.hero h1{font-size:76px}.hero p{max-width:460px;font-size:18px}#book,#v-status,#v-dash{max-width:520px;margin-left:auto;margin-right:auto}.revs{grid-template-columns:1fr 1fr}}
 .rev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;font-size:15px}
 .rev b{display:block;margin-top:6px;font-size:13px;color:var(--mute);font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
@@ -85,7 +85,7 @@ main{padding-bottom:110px}
 .wknav .btn{width:48px;height:48px;padding:0;min-height:48px;display:inline-grid;place-items:center}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-#app.anim .card,#app.anim .stat,#app.anim .tabs,#app.anim .chips{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+#app.anim .card,#app.anim .stat,#app.anim .chips{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
 #app.anim .stat:nth-child(2){animation-delay:90ms}#app.anim .stat:nth-child(3){animation-delay:180ms}
 #toast:not([hidden]){animation:rise .25s ease both}
 .row img{animation:fade .4s ease both}
@@ -96,3 +96,8 @@ main{padding-bottom:110px}
 .bk .cb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.7,.2,1)}.bk.open .cb{grid-template-rows:1fr}
 .bk .cb>div{overflow:hidden;min-height:0}.bk .cbi{padding:0 16px 16px;opacity:0;transform:translateY(-8px);transition:opacity .4s .12s,transform .45s .12s}.bk.open .cbi{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.bk .cb,.bk .cbi,.bk .chev{transition:none}}
+.revs{display:grid;gap:10px}.revs .rev{margin:0}
+@keyframes slideR{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-56px)}to{opacity:1;transform:none}}
+#app.anim.d-r .card,#app.anim.d-r .stat,#app.anim.d-r .chips{animation-name:slideR;animation-duration:.55s}
+#app.anim.d-l .card,#app.anim.d-l .stat,#app.anim.d-l .chips{animation-name:slideL;animation-duration:.55s}
