@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if(/type=(invite|recovery)/.test(location.hash))location.replace("admin.html"+location.hash)</script>
 <title>Hazel: Book your nails</title>
 <meta name="claude:search" content="Clickable prototype of a nail studio website in burgundy and gold. Clients choose a service, pick a free slot, and get a status page. A demo dashboard lets the owner accept or decline requests. Four logo styles can be switched. Uses sample data only.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -105,7 +106,7 @@ $("send").onclick=function(){
   var btn=$("send");btn.disabled=true;btn.textContent="Sending…";
   rpc("create_booking",{p_name:nm,p_phone:ph,p_email:em||null,p_service:S.s1,p_service2:S.two?S.s2:null,p_notes:w?(nt||null):null,p_day:iso(S.date),p_slot:w?S.start:null,p_preferred:w?null:nt}).then(function(r){
     var row=Array.isArray(r)?r[0]:r,tok=row.out_token;try{localStorage.setItem("hz_token",tok)}catch(e){}
-    var go=function(ok){location.href="booking.html?t="+tok+(ok?"":"&up=fail")};
+    var go=function(ok){location.href="status.html?t="+tok+(ok?"":"&up=fail")};
     if(files.length){btn.textContent="Uploading photos…";upload(tok,files).then(go)}else go(true)
   }).catch(function(e){btn.disabled=false;btn.textContent="Request booking";
     var M={slot_taken:"Sorry, that time was just taken. Please pick another.",too_many:"Too many requests. Please try again later or message Hazel.",bad_day:"That day isn’t available. Please pick another day.",bad_service:"Please choose a service again."},m=M[e.message];
@@ -118,8 +119,8 @@ var WA_NUMBER=CFG.WA,IG_HANDLE=CFG.IG,TT_HANDLE=CFG.TT;
 $("tt").hidden=!TT_HANDLE;if(TT_HANDLE)$("tt").href="https://www.tiktok.com/@"+TT_HANDLE;
 $("wa").href=WA_NUMBER?"https://wa.me/"+WA_NUMBER:"#";$("ig").href=IG_HANDLE?"https://instagram.com/"+IG_HANDLE:"#";
 $("fb").onclick=function(){$("fbp").hidden=!$("fbp").hidden};
-$("fgo").onclick=function(){$("fe").textContent="";rpc("find_booking",{p_ref:$("fr").value,p_phone:$("fp").value}).then(function(t){if(t){try{localStorage.setItem("hz_token",t)}catch(e){}location.href="booking.html?t="+t}else $("fe").textContent="No booking found. Check the code and phone number."}).catch(function(e){$("fe").textContent=e.message==="too_many"?"Too many tries. Please wait a few minutes.":"Something went wrong. Please try again."})};
-try{var tk=localStorage.getItem("hz_token");if(tk){var va=el("a","btn","View my last booking");va.href="booking.html?t="+tk;va.style.cssText="text-decoration:none;display:inline-flex;align-items:center;margin-left:8px";$("fb").parentNode.insertBefore(va,$("fbp"))}}catch(e){}
+$("fgo").onclick=function(){$("fe").textContent="";rpc("find_booking",{p_ref:$("fr").value,p_phone:$("fp").value}).then(function(t){if(t){try{localStorage.setItem("hz_token",t)}catch(e){}location.href="status.html?t="+t}else $("fe").textContent="No booking found. Check the code and phone number."}).catch(function(e){$("fe").textContent=e.message==="too_many"?"Too many tries. Please wait a few minutes.":"Something went wrong. Please try again."})};
+try{var tk=localStorage.getItem("hz_token");if(tk){var va=el("a","btn","View my last booking");va.href="status.html?t="+tk;va.style.cssText="text-decoration:none;display:inline-flex;align-items:center;margin-left:8px";$("fb").parentNode.insertBefore(va,$("fbp"))}}catch(e){}
 
 /* sticky button */
 var cur="home",bv=false;function sync(){$("stick").hidden=bv||cur!=="home"}
