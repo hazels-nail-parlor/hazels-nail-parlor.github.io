@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <title>Hazel admin</title>
 <meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="admin.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="theme-color" content="#6b1d2f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hazel">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn o" id="out" hidden>Sign out</button></header>
@@ -30,7 +31,7 @@ function sset(x){try{x?localStorage.setItem("hz_admin",JSON.stringify(x)):localS
 function auth(body,grant){return fetch(CFG.SB_URL+"/auth/v1/token?grant_type="+grant,{method:"POST",headers:{apikey:CFG.SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(j)}
 function save(x){A={access_token:x.access_token,refresh_token:x.refresh_token,expires_at:x.expires_at||Math.floor(Date.now()/1000)+x.expires_in};sset(A)}
 function tok(){if(!A)return Promise.reject(new Error("auth"));if(A.expires_at*1000-Date.now()>60000)return Promise.resolve(A.access_token);return auth({refresh_token:A.refresh_token},"refresh_token").then(function(x){save(x);return A.access_token})}
-function api(path,opt){return tok().then(function(t){opt=opt||{};opt.headers={apikey:CFG.SB_KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"};return fetch(CFG.SB_URL+path,opt)}).then(j)}
+function api(path,opt){return tok().then(function(t){opt=opt||{};opt.headers=Object.assign({apikey:CFG.SB_KEY,Authorization:"Bearer "+t,"Content-Type":"application/json"},opt.headers||{});return fetch(CFG.SB_URL+path,opt)}).then(j)}
 function rpc(fn,args){return api("/rest/v1/rpc/"+fn,{method:"POST",body:JSON.stringify(args||{})})}
 function toast(m){var n=$("toast");n.textContent=m;n.hidden=!m;if(m)setTimeout(function(){n.hidden=true},5000)}
 function signOut(){A=null;sset(null);loginView()}
@@ -120,9 +121,23 @@ function settings(c,today){var card=el("div","card");card.appendChild(el("h2",""
       b.onclick=function(){if(h&&h.booking_id)return;act(rpc(h?"admin_unblock":"admin_block",{p_day:iso(d),p_slot:i}))};r.appendChild(b)});
     wk.appendChild(r)})(n);card.appendChild(wk);
   card.appendChild(el("p","cap","Tap a free time to block it (lunch, a day off). Tap a blocked time to open it again. Blocked times disappear for clients."));c.appendChild(card);
+  var nc=el("div","card"),ios=/iphone|ipad/i.test(navigator.userAgent),sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+  nc.innerHTML='<h2>Notifications</h2><p class="cap" id="nm0"></p><button class="btn" id="ng">Turn on alerts on this device</button><p class="cap" id="nm"></p>';c.appendChild(nc);
+  $("nm0").textContent=ios&&!sa?"On iPhone: tap Share in Safari, choose Add to Home Screen, then open Hazel from your Home Screen and come back here.":"Get an alert on this device when a client books, asks for a change, or cancels.";
+  $("ng").onclick=enablePush;
   var pc=el("div","card");pc.innerHTML='<h2>Password</h2><label for="cp">New password (at least 8 characters)</label><input id="cp" type="password" autocomplete="new-password"><button class="btn" id="cpg">Change password</button><p class="cap" id="cpm"></p>';c.appendChild(pc);
   $("cpg").onclick=function(){var a=$("cp").value;if(a.length<8){$("cpm").textContent="Use at least 8 characters.";return}api("/auth/v1/user",{method:"PUT",body:JSON.stringify({password:a})}).then(function(){$("cpm").textContent="Password changed.";$("cp").value=""}).catch(function(){$("cpm").textContent="Couldn’t change it. Try signing out and back in."})}}
 
+function b64(u){var p="=".repeat((4-u.length%4)%4),s=(u+p).replace(/-/g,"+").replace(/_/g,"/"),r=atob(s),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function enablePush(){var m=$("nm");m.textContent="";
+  if(!CFG.VAPID){m.textContent="Alerts aren’t set up yet (missing key in config.js).";return}
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){m.textContent="This browser can’t receive alerts. On iPhone, add the site to your Home Screen first.";return}
+  Notification.requestPermission().then(function(p){if(p!=="granted")throw new Error("denied");return navigator.serviceWorker.ready})
+  .then(function(reg){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(CFG.VAPID)})})
+  .then(function(sub){var j=sub.toJSON();return api("/rest/v1/push_subs?on_conflict=endpoint",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,device:navigator.userAgent.slice(0,90)})})})
+  .then(function(){m.textContent="Alerts are on for this device."})
+  .catch(function(e){m.textContent=e.message==="denied"?"Alerts were blocked. Allow notifications for this site in your phone settings, then try again.":"Couldn’t turn on alerts. Please try again."})}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 function hashParams(){var o={};location.hash.replace(/^#/,"").split("&").forEach(function(p){var i=p.indexOf("=");if(i>0)o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1).replace(/\+/g," "))});return o}
 function passView(t,mode){$("out").hidden=true;var c=$("app");c.innerHTML="";c.appendChild(el("h2","",mode==="invite"?"Welcome! Set your password":"Choose a new password"));
   var f=el("div","card");f.innerHTML='<label for="np">New password (at least 8 characters)</label><input id="np" type="password" autocomplete="new-password"><label for="np2">Repeat password</label><input id="np2" type="password" autocomplete="new-password"><button class="btn" id="npg">Save password</button><p class="err" id="nperr"></p>';c.appendChild(f);
