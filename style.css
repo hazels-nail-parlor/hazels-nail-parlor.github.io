@@ -101,3 +101,14 @@ main{padding-bottom:110px}
 @keyframes slideL{from{opacity:0;transform:translateX(-56px)}to{opacity:1;transform:none}}
 #app.anim.d-r .card,#app.anim.d-r .stat,#app.anim.d-r .chips{animation-name:slideR;animation-duration:.55s}
 #app.anim.d-l .card,#app.anim.d-l .stat,#app.anim.d-l .chips{animation-name:slideL;animation-duration:.55s}
+.cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:0 0 14px}
+.cmp .old,.cmp .new{border-radius:16px;padding:14px;text-align:center}
+.cmp small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;opacity:.85}
+.cmp b{font:600 20px/1.2 "Cormorant Garamond",serif}
+.cmp .old{background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.cmp .old b{text-decoration:line-through;text-decoration-thickness:2px}
+.cmp .new{background:linear-gradient(160deg,#f8ebc9,#efd18f);border:1.5px solid var(--gold);color:#4a3306;animation:glow 2.4s ease-in-out infinite}
+.cmp .arrow{color:var(--gold);display:grid;place-items:center}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 #b8914a66}50%{box-shadow:0 0 0 9px #b8914a00}}
+@media (max-width:460px){.cmp{grid-template-columns:1fr}.cmp .arrow{transform:rotate(90deg);justify-self:center}}
+@media (prefers-reduced-motion:reduce){.cmp .new{animation:none}}

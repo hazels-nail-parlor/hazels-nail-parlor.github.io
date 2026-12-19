@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header><a class="logo" id="logo" href="./" style="text-decoration:none"></a><a class="btn o" href="./" style="text-decoration:none;display:inline-flex;align-items:center">Home</a></header>
@@ -57,9 +57,15 @@ function draw(b){var c=$("st");c.innerHTML="";OPENP=false;
   var st=b.status,bad=st==="Declined"||st==="Cancelled";
   var h=el("div","sthero");h.appendChild(el("span","badge "+bcls(st),st));h.appendChild(el("h3","",MSG[st][0]));h.appendChild(el("p","",MSG[st][1]));h.appendChild(el("div","ref",b.ref));c.appendChild(h);
   if(!bad){var sp=el("div","steps"),cl=st==="Confirmed"?["done","done","cur"]:["done","cur",""];["Requested","Confirmed","Appointment"].forEach(function(t,i){sp.appendChild(el("div",cl[i],t))});c.appendChild(sp)}
-  var rows=[["Service",b.service+(b.service2?" + "+b.service2:"")],["Day",fmt(pd(b.day))],["Time",b.times.length?tl(b.times):"By arrangement"+(b.preferred?" · "+b.preferred:"")]];
-  if(b.proposed_day&&(st==="New time proposed"||st==="Change requested"))rows.push([st==="New time proposed"?"Hazel suggests":"You asked for",fmt(pd(b.proposed_day))+" · "+tl(b.proposed_times)]);
+  var prop=b.proposed_day&&(st==="New time proposed"||st==="Change requested");
+  var rows=[["Service",b.service+(b.service2?" + "+b.service2:"")]];
+  if(!prop)rows.push(["Day",fmt(pd(b.day))],["Time",b.times.length?tl(b.times):"By arrangement"+(b.preferred?" · "+b.preferred:"")]);
   rows.push(["Name",b.name]);
+  if(prop){var cm=el("div","cmp"),o=el("div","old"),nw=el("div","new"),ar=el("div","arrow");
+    o.appendChild(el("small","","Current time"));o.appendChild(el("b","",fmt(pd(b.day))+" · "+tl(b.times)));
+    ar.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    nw.appendChild(el("small","",st==="New time proposed"?"Hazel suggests":"You asked for"));nw.appendChild(el("b","",fmt(pd(b.proposed_day))+" · "+tl(b.proposed_times)));
+    cm.appendChild(o);cm.appendChild(ar);cm.appendChild(nw);c.appendChild(cm)}
   var k=el("div","card");rows.forEach(function(r){var row=el("div","kv");row.appendChild(el("span","",r[0]));row.appendChild(el("b","",r[1]));k.appendChild(row)});c.appendChild(k);
   if(new URLSearchParams(location.search).get("up")==="fail")c.appendChild(el("p","note","Your booking is in, but your photos didn’t upload. Please send them to Hazel on WhatsApp."));
   var row=el("div","row"),msg=el("p","note");msg.hidden=true;
