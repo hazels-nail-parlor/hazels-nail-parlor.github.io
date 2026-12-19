@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header><a class="logo" id="logo" href="./" style="text-decoration:none"></a><a class="btn o" href="./" style="text-decoration:none;display:inline-flex;align-items:center">Home</a></header>
@@ -36,9 +36,10 @@ function ics(){var d=pd(B.day),h=parseInt(B.times[0]),ds=d.getFullYear()+p2(d.ge
 function inside(b){return b.times.length&&new Date(b.day+"T"+b.times[0]+":00+02:00").getTime()-CF.cutoff_hours*3600000<Date.now()}
 function fail(e,box){var M={inside_cutoff:"That’s within "+CF.cutoff_hours+" hours of your appointment. Please message Hazel on WhatsApp.",slot_taken:"That time was just taken. Please pick another.",by_arrangement:"This booking was made by arrangement. Please message Hazel to change it.",not_changeable:"This booking can’t be changed right now.",bad_day:"Please pick a working day."};
   box.textContent=M[e.message]||"Something went wrong. Please try again.";box.hidden=false}
+function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
 function panel(c,b){OPENP=true;var pn=el("div","card"),need=b.times.length,TK={},ds=null,pick=null;pn.appendChild(el("h2","","Pick a new time"));
   var days=el("div","days"),sl=el("div","chips"),er=el("p","err"),go=el("button","btn","Send request");go.disabled=true;
-  function fill(d){sl.innerHTML="";var tk=TK[iso(d)]||[],S=CF.slot_times;for(var i=0;i+need<=S.length;i++){var ok=true;for(var j=0;j<need;j++)if(tk.indexOf(i+j)>-1)ok=false;if(!ok)continue;(function(i){var x=el("button","chip",S[i]);x.type="button";x.setAttribute("aria-pressed","false");x.onclick=function(){pick=i;Array.prototype.forEach.call(sl.children,function(k){k.setAttribute("aria-pressed",k===x)});go.disabled=false};sl.appendChild(x)})(i)}
+  function fill(d){sl.innerHTML="";var tk=TK[iso(d)]||[],S=CF.slot_times;for(var i=0;i+need<=S.length;i++){var ok=true;for(var j=0;j<need;j++){if(tk.indexOf(i+j)>-1)ok=false;if(j>0&&mins(S[i+j])-mins(S[i+j-1])!==120)ok=false}if(!ok)continue;(function(i){var x=el("button","chip",S[i]);x.type="button";x.setAttribute("aria-pressed","false");x.onclick=function(){pick=i;Array.prototype.forEach.call(sl.children,function(k){k.setAttribute("aria-pressed",k===x)});go.disabled=false};sl.appendChild(x)})(i)}
     if(!sl.children.length)sl.appendChild(el("small","","No free times that day."))}
   function build(){for(var n=1;n<=CF.days_ahead;n++)(function(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+n);if(CF.work_days.indexOf(d.getDay())<0)return;
     var b2=el("button","day");b2.type="button";b2.setAttribute("aria-pressed","false");[[DN[d.getDay()],"small"],[d.getDate(),"b"],[MN[d.getMonth()],"small"]].forEach(function(x){b2.appendChild(el(x[1],"",x[0]))});

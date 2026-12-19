@@ -44,3 +44,7 @@ revoke execute on function public.notify_admin() from public, anon, authenticate
 drop trigger if exists bookings_notify on public.bookings;
 create trigger bookings_notify after insert or update on public.bookings
   for each row execute function public.notify_admin();
+
+-- The Edge Function reads this table as Supabase's internal service role.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.push_subs to service_role;

@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:title" content="Hazel: Book your nails"><meta property="og:description" content="Gel, acrylics, pedicures and lashes. Pick a time and request your slot."><meta property="og:image" content="https://hazels-nail-parlor.github.io/images/hero.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn" data-go="book">Book now</button></header>
@@ -79,7 +79,7 @@ $("two").onclick=function(){S.two=!S.two;this.setAttribute("aria-pressed",S.two)
 /* availability */
 function takenIdx(d){return TAKEN[iso(d)]||[]}
 function drawSlots(){var box=$("slots");box.innerHTML="";if(!S.date)return;var need=S.two?2:1,tk=takenIdx(S.date);
-  SLOTS.forEach(function(t,i){var ok=true;for(var j=0;j<need;j++)if(i+j>=SLOTS.length||tk.indexOf(i+j)>-1)ok=false;
+  SLOTS.forEach(function(t,i){var ok=true;for(var j=0;j<need;j++)if(i+j>=SLOTS.length||tk.indexOf(i+j)>-1||(j>0&&mins(SLOTS[i+j])-mins(SLOTS[i+j-1])!==120))ok=false;
     var b=el("button","chip",t);b.type="button";b.disabled=!ok;b.setAttribute("aria-pressed",S.start===i);b.onclick=function(){S.start=i;only(box,b)};box.appendChild(b)})}
 var today=new Date();today.setHours(0,0,0,0);
 function buildDays(){$("days").innerHTML="";for(var n=1;n<=DAYS_AHEAD;n++)(function(){var d=new Date(today);d.setDate(today.getDate()+n);var w=WORK.indexOf(d.getDay())>-1;
@@ -160,6 +160,17 @@ function iso(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()
 function loadTaken(){var a=new Date(today);a.setDate(a.getDate()+1);var b=new Date(today);b.setDate(b.getDate()+DAYS_AHEAD);
   return rpc("get_taken",{p_from:iso(a),p_to:iso(b)}).then(function(rows){TAKEN={};rows.forEach(function(x){(TAKEN[x.day]=TAKEN[x.day]||[]).push(x.slot)});drawSlots()}).catch(function(){})}
 rpc("get_settings").then(function(r){var x=r&&r[0];if(x){SLOTS=x.slot_times;WORK=x.work_days;DAYS_AHEAD=x.days_ahead;buildDays()}}).catch(function(){}).then(loadTaken);
+
+function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
+/* ---- photos managed from the dashboard ---- */
+(function(){var PH=CFG.SB_URL+"/storage/v1/object/public/site/";
+  fetch(CFG.SB_URL+"/rest/v1/site_photos?select=slot,path&order=position.asc,created_at.asc",{headers:{apikey:CFG.SB_KEY}}).then(function(r){return r.ok?r.json():[]}).then(function(rows){
+    var g=[];rows.forEach(function(p){var u="url("+PH+p.path+")";
+      if(p.slot==="hero")document.querySelector(".hero").style.setProperty("--hero",u);
+      else if(p.slot==="gallery")g.push(p.path);
+      else Array.prototype.forEach.call(document.querySelectorAll(".tile"),function(t){if(t.textContent.trim().toLowerCase()===p.slot)t.style.setProperty("--img",u)})});
+    if(g.length){var box=$("gal");box.innerHTML="";g.forEach(function(path,k){var c=el("div","cell");c.style.background="linear-gradient(150deg,"+GR[k%GR.length]+")";var im=new Image();im.alt="";im.onload=function(){c.appendChild(im)};im.src=PH+path;box.appendChild(c)})}
+  }).catch(function(){})})();
 </script>
 </body>
 </html>

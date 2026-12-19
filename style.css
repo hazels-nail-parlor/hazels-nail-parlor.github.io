@@ -23,7 +23,7 @@ section{padding:34px 0}
 .tile:nth-child(2){background:linear-gradient(150deg,#8a6a2c,#d4b06a)}.tile:nth-child(3){background:linear-gradient(150deg,#3a1520,#6b1d2f)}.tile:nth-child(4){background:linear-gradient(150deg,#b8914a,#6b1d2f)}
 .g3{grid-template-columns:1fr 1fr 1fr}.cell{aspect-ratio:1;border-radius:14px;display:grid;place-items:center}.cell svg{width:42%;opacity:.55}.cap{font-size:13px;color:var(--mute);margin:10px 0 0}
 .tile{position:relative;overflow:hidden}.tile::before{content:"";position:absolute;inset:0;background:var(--img) center/cover}.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(30,8,14,.55),transparent 60%)}.tile span{position:relative;z-index:1}
-.hero{position:relative;overflow:hidden}.hero::before{content:"";position:absolute;inset:0;background:url(images/hero.jpg) center/cover;opacity:.35}.hero .w{position:relative}
+.hero{position:relative;overflow:hidden}.hero::before{content:"";position:absolute;inset:0;background:var(--hero,url(images/hero.jpg)) center/cover;opacity:.35}.hero .w{position:relative}
 .cell{position:relative;overflow:hidden}.cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .badge.nt{background:#dbe6f5;color:#1f3a63}
 .sthero{background:linear-gradient(160deg,#4a1220,#6b1d2f);color:#fbeed6;border-radius:22px;padding:22px 20px;margin-bottom:14px;text-align:center}
@@ -112,3 +112,8 @@ main{padding-bottom:110px}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 #b8914a66}50%{box-shadow:0 0 0 9px #b8914a00}}
 @media (max-width:460px){.cmp{grid-template-columns:1fr}.cmp .arrow{transform:rotate(90deg);justify-self:center}}
 @media (prefers-reduced-motion:reduce){.cmp .new{animation:none}}
+.card .wk,.card .wknav{max-width:640px;margin-left:auto;margin-right:auto}
+@media (min-width:900px){.sl{max-width:none}}
+.prow{display:flex;align-items:center;gap:12px;margin-bottom:10px}.prow img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}.prow>div{flex:1}.prow small{display:block;color:var(--mute)}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:10px 0}.gi img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}.gi .row{margin-top:6px;gap:4px}.gi .btn{padding:4px 10px;min-height:36px;font-size:13px}
+.hrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}.hrow input{width:auto;margin:0}.card h3{font:600 20px "Cormorant Garamond",serif;margin:18px 0 8px;color:var(--wine)}

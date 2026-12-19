@@ -7,7 +7,7 @@
 <link rel="manifest" href="admin.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="theme-color" content="#6b1d2f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hazel">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn o" id="out" hidden>Sign out</button></header>
@@ -18,7 +18,7 @@ var $=function(i){return document.getElementById(i)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 $("logo").innerHTML='<svg viewBox="0 0 34 44" fill="none"><path d="M17 2C10 2 5 12 5 24c0 10 5 18 12 18s12-8 12-18C29 12 24 2 17 2Z" stroke="#6b1d2f" stroke-width="2.5"/><path d="M12 14c.6-3 2.2-5.5 4-6.6" stroke="#b8914a" stroke-width="2.5" stroke-linecap="round"/></svg><span>Hazel admin</span>';
 var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-var SL=["10:00","12:00","14:00","16:00"],WK=[2,3,4,5,6],DATA={b:[],h:[]},FILT="Pending",CLEAN_DAYS=7,cleaned=false,A=null,HIST=30,TAB="Bookings",WOFF=0,anim=true,OPEN={},LAST="",dir="";
+var SL=["10:00","12:00","14:00","16:00"],WK=[2,3,4,5,6],DATA={b:[],h:[]},FILT="Pending",CLEAN_DAYS=7,cleaned=false,A=null,HIST=30,TAB="Bookings",WOFF=0,anim=true,OPEN={},LAST="",dir="",CUT=24;
 function go(){anim=true;draw()}
 try{A=JSON.parse(localStorage.getItem("hz_admin"))}catch(e){}
 function p2(n){return(n<10?"0":"")+n}
@@ -46,9 +46,9 @@ function loginView(){$("out").hidden=true;document.title="Hazel admin";var c=$("
 
 function skel(){$("out").hidden=false;var c=$("app");c.innerHTML="";[40,70,160,110].forEach(function(h){var d=el("div","sk");d.style.height=h+"px";c.appendChild(d)})}
 function load(quiet){if(!A){loginView();return}if(!quiet){skel();rpc("release_expired").catch(function(){})}
-  Promise.all([api("/rest/v1/bookings?select=*&order=day.asc,created_at.asc"),api("/rest/v1/slot_holds?select=day,slot,slot_time,booking_id"),api("/rest/v1/settings?select=slot_times,work_days&id=eq.1")]).then(function(x){
+  Promise.all([api("/rest/v1/bookings?select=*&order=day.asc,created_at.asc"),api("/rest/v1/slot_holds?select=day,slot,slot_time,booking_id"),api("/rest/v1/settings?select=slot_times,work_days,cutoff_hours&id=eq.1")]).then(function(x){
     if(!x[2].length){var c=$("app");c.innerHTML="";c.appendChild(el("div","card","This account isn’t set up as an admin. Check your email is listed in 02_admins.sql."));$("out").hidden=false;return}
-    var sig=JSON.stringify([x[0].map(function(b){return[b.id,b.status,b.day,b.times,b.proposed_day,b.proposed_times]}),x[1]]);if(quiet&&sig===LAST)return;LAST=sig;DATA.b=x[0];DATA.h=x[1];SL=x[2][0].slot_times;WK=x[2][0].work_days;if(!quiet)anim=true;draw();if(!cleaned){cleaned=true;cleanup()}
+    var sig=JSON.stringify([x[0].map(function(b){return[b.id,b.status,b.day,b.times,b.proposed_day,b.proposed_times]}),x[1]]);if(quiet&&sig===LAST)return;LAST=sig;DATA.b=x[0];DATA.h=x[1];SL=x[2][0].slot_times;WK=x[2][0].work_days;CUT=x[2][0].cutoff_hours;if(!quiet)anim=true;draw();if(!cleaned){cleaned=true;cleanup()}
   }).catch(function(e){if(e.message==="auth"||e.status===401||/JWT|expired/i.test(e.message)){signOut()}else if(!quiet){$("app").innerHTML="";$("app").appendChild(el("div","card","Couldn’t load bookings. Check your connection and refresh."))}})}
 function setSt(b,st,msg){b.status=st;LAST="";draw();act(rpc("admin_set_status",{p_id:b.id,p_status:st}),msg)}
 function act(p,ok){return p.then(function(){if(ok)toast(ok);load(true)}).catch(function(e){toast(e.message==="slot_taken"?"That slot was just taken.":e.message==="unsupported"?"This booking can’t be moved here. Message the client.":"Something went wrong. Please try again.");load(true)})}
@@ -73,7 +73,7 @@ function picker(b,card,label,fn){if(card.querySelector(".pk"))return;var p=el("d
   var di=el("input");di.type="date";var mn=t0();mn.setDate(mn.getDate()+1);di.min=iso(mn);di.value=b.day>iso(mn)?b.day:iso(mn);
   var sl=el("div","chips");sl.style.marginTop="8px";
   function fill(){sl.innerHTML="";var need=Math.max(1,b.times.length),dk=di.value,tk=DATA.h.filter(function(h){return h.day===dk}).map(function(h){return h.slot_time});
-    for(var i=0;i+need<=SL.length;i++){var ok=true;for(var j=0;j<need;j++)if(tk.indexOf(SL[i+j])>-1)ok=false;if(!ok)continue;(function(i){var x=el("button","chip",SL[i]);x.type="button";x.onclick=function(){act(rpc(fn,{p_id:b.id,p_day:dk,p_slot:i}),label)};sl.appendChild(x)})(i)}
+    for(var i=0;i+need<=SL.length;i++){var ok=true;for(var j=0;j<need;j++){if(tk.indexOf(SL[i+j])>-1)ok=false;if(j>0&&mins(SL[i+j])-mins(SL[i+j-1])!==120)ok=false}if(!ok)continue;(function(i){var x=el("button","chip",SL[i]);x.type="button";x.onclick=function(){act(rpc(fn,{p_id:b.id,p_day:dk,p_slot:i}),label)};sl.appendChild(x)})(i)}
     if(!sl.children.length)sl.appendChild(el("small","","No free times that day."))}
   di.onchange=fill;p.appendChild(el("label","","Pick a day"));p.appendChild(di);p.appendChild(sl);card.appendChild(p);fill()}
 
@@ -110,6 +110,56 @@ function draw(){var c=$("app");c.innerHTML="";c.className=anim?"anim"+(dir?" d-"
     ci.appendChild(r);k.appendChild(cb);if(OPEN[b.id])ensure();c.appendChild(k)});Array.prototype.forEach.call(c.querySelectorAll(".card"),function(x,i){x.style.animationDelay=Math.min(i,8)*70+"ms"});if(FILT==="History"){var mo=el("button","btn o","Show 30 more days");mo.onclick=function(){HIST+=30;go()};c.appendChild(mo);var hn=el("p","cap","Older bookings stay saved in the database.");hn.style.marginTop="12px";c.appendChild(hn)}}
 
 
+function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
+function hhmm(m){m=((m%1440)+1440)%1440;return p2(Math.floor(m/60))+":"+p2(m%60)}
+function shrink(f){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no()},"image/jpeg",.82)};im.onerror=no;im.src=u})}
+function chooseFiles(multi,cb){var i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=!!multi;i.onchange=function(){if(i.files&&i.files.length)cb(Array.prototype.slice.call(i.files))};i.click()}
+
+function hoursCard(c){var card=el("div","card");card.appendChild(el("h2","","Working hours"));
+  var times=SL.slice(),days=WK.slice(),cut=CUT,tl=el("div",""),dl=el("div","chips"),msg=el("p","cap");
+  card.appendChild(el("label","","Session start times (each session is 2 hours)"));card.appendChild(tl);
+  function paint(){tl.innerHTML="";times.forEach(function(t,i){var r=el("div","hrow"),inp=el("input");inp.type="time";inp.value=t;inp.onchange=function(){times[i]=inp.value;paint()};
+    var x=el("button","btn o","Remove");x.type="button";x.onclick=function(){times.splice(i,1);paint()};r.appendChild(inp);r.appendChild(el("small","",t?"until "+hhmm(mins(t)+120):""));r.appendChild(x);tl.appendChild(r)})}
+  paint();
+  var add=el("button","btn o","Add a time");add.type="button";add.onclick=function(){var last=times.length?mins(times[times.length-1])+120:540;times.push(hhmm(last));paint()};card.appendChild(add);
+  var l2=el("label","","Working days");l2.style.marginTop="16px";card.appendChild(l2);
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(function(n,d){var b=el("button","chip",n);b.type="button";b.setAttribute("aria-pressed",days.indexOf(d)>-1);b.onclick=function(){var k=days.indexOf(d);if(k>-1)days.splice(k,1);else days.push(d);b.setAttribute("aria-pressed",days.indexOf(d)>-1)};dl.appendChild(b)});card.appendChild(dl);
+  var l3=el("label","","Clients can change a booking up to this many hours before");l3.style.marginTop="16px";card.appendChild(l3);
+  var ci=el("input");ci.type="number";ci.min=0;ci.max=168;ci.value=cut;card.appendChild(ci);
+  var sv=el("button","btn","Save hours");sv.onclick=function(){var t=times.filter(Boolean).sort();msg.textContent="";
+    if(!t.length){msg.textContent="Add at least one start time.";return}
+    for(var i=1;i<t.length;i++)if(mins(t[i])-mins(t[i-1])<120){msg.textContent="Sessions are 2 hours, so start times must be at least 2 hours apart ("+t[i-1]+" and "+t[i]+").";return}
+    if(!days.length){msg.textContent="Choose at least one working day.";return}
+    api("/rest/v1/settings?id=eq.1",{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({slot_times:t,work_days:days.slice().sort(),cutoff_hours:Math.max(0,+ci.value||0)})}).then(function(){toast("Hours saved.");LAST="";load(true)}).catch(function(){msg.textContent="Couldn’t save. Please try again."})};
+  card.appendChild(sv);card.appendChild(msg);
+  card.appendChild(el("p","cap","Existing bookings keep their times. A gap between times, such as lunch, means two-session bookings can’t run across it."));c.appendChild(card)}
+
+function photosCard(c){var card=el("div","card"),box=el("div",""),ps=el("p","cap"),PHOTOS=[];card.appendChild(el("h2","","Photos"));card.appendChild(box);card.appendChild(ps);c.appendChild(card);
+  var base=CFG.SB_URL+"/storage/v1/object/public/site/";
+  function upload(f,slot){return shrink(f).then(function(b){var name=slot+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)+".jpg";return api("/storage/v1/object/site/"+name,{method:"POST",headers:{"Content-Type":"image/jpeg"},body:b}).then(function(){return name})})}
+  function addRow(slot,path,pos){return api("/rest/v1/site_photos",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({slot:slot,path:path,position:pos})})}
+  function rmFile(path){return api("/storage/v1/object/site",{method:"DELETE",body:JSON.stringify({prefixes:[path]})}).catch(function(){})}
+  function fail(){ps.textContent="Something went wrong. Please try again."}
+  function load(){api("/rest/v1/site_photos?select=*&order=position.asc,created_at.asc").then(function(r){PHOTOS=r;paint()}).catch(function(){box.textContent="Couldn’t load photos."})}
+  function replace(slot,cur,f){ps.textContent="Uploading…";upload(f,slot).then(function(name){return (cur?api("/rest/v1/site_photos?id=eq."+cur.id,{method:"DELETE"}):Promise.resolve()).then(function(){return addRow(slot,name,0)})}).then(function(){if(cur)rmFile(cur.path);ps.textContent="Saved. It shows on the site straight away.";load()}).catch(fail)}
+  function paint(){box.innerHTML="";
+    [["hero","Banner at the top","images/hero.jpg"],["gel","Gel","images/gel.jpg"],["acrylic","Acrylic","images/acrylic.jpg"],["pedicure","Pedicure","images/pedicure.jpg"],["lashes","Lashes","images/lashes.jpg"]].forEach(function(s){
+      var cur=PHOTOS.filter(function(p){return p.slot===s[0]})[0],r=el("div","prow"),im=el("img"),m=el("div","");im.src=cur?base+cur.path:s[2];im.alt=s[1];
+      m.appendChild(el("b","",s[1]));m.appendChild(el("small","",cur?"Your photo":"Default photo"));var b=el("button","btn o","Replace");b.onclick=function(){chooseFiles(false,function(fs){replace(s[0],cur,fs[0])})};
+      r.appendChild(im);r.appendChild(m);r.appendChild(b);box.appendChild(r)});
+    box.appendChild(el("h3","","Gallery"));
+    var G=PHOTOS.filter(function(p){return p.slot==="gallery"}),g=el("div","gg");
+    if(!G.length)box.appendChild(el("p","cap","No gallery photos added yet, so the site shows its default photos. Add yours and they replace the defaults."));
+    G.forEach(function(p,i){var d=el("div","gi"),im=el("img");im.src=base+p.path;im.alt="Gallery photo";d.appendChild(im);var r=el("div","row");
+      var l=el("button","btn o","‹");l.disabled=i===0;l.setAttribute("aria-label","Move earlier");l.onclick=function(){swap(G[i-1],p)};
+      var n=el("button","btn o","›");n.disabled=i===G.length-1;n.setAttribute("aria-label","Move later");n.onclick=function(){swap(p,G[i+1])};
+      var x=el("button","btn o","Delete");x.onclick=function(){if(x.dataset.s){api("/rest/v1/site_photos?id=eq."+p.id,{method:"DELETE"}).then(function(){rmFile(p.path);load()}).catch(fail)}else{x.dataset.s=1;x.textContent="Sure?";setTimeout(function(){x.dataset.s="";x.textContent="Delete"},3000)}};
+      r.appendChild(l);r.appendChild(n);r.appendChild(x);d.appendChild(r);g.appendChild(d)});
+    box.appendChild(g);var ad=el("button","btn","Add gallery photos");ad.onclick=function(){chooseFiles(true,function(fs){var pos=G.length?Math.max.apply(null,G.map(function(p){return p.position}))+1:1;ps.textContent="Uploading "+fs.length+" photo(s)…";
+      fs.reduce(function(pr,f,k){return pr.then(function(){return upload(f,"gallery").then(function(name){return addRow("gallery",name,pos+k)})})},Promise.resolve()).then(function(){ps.textContent="Added.";load()}).catch(fail)})};box.appendChild(ad)}
+  function swap(a1,b1){api("/rest/v1/site_photos?id=eq."+a1.id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({position:b1.position})}).then(function(){return api("/rest/v1/site_photos?id=eq."+b1.id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({position:a1.position})})}).then(load).catch(fail)}
+  load()}
+
 function settings(c,today){var card=el("div","card");card.appendChild(el("h2","","Availability"));
   var s0=new Date(today);s0.setDate(s0.getDate()+WOFF*7);var s1=new Date(s0);s1.setDate(s1.getDate()+6);
   var nav=el("div","wknav"),pv=el("button","btn o"),nx=el("button","btn o");var ch=function(d){return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'};pv.innerHTML=ch("M15 5l-7 7 7 7");nx.innerHTML=ch("M9 5l7 7-7 7");pv.setAttribute("aria-label","Previous week");nx.setAttribute("aria-label","Next week");pv.disabled=WOFF===0;nx.disabled=WOFF>=3;pv.onclick=function(){WOFF--;go()};nx.onclick=function(){WOFF++;go()};
@@ -120,7 +170,7 @@ function settings(c,today){var card=el("div","card");card.appendChild(el("h2",""
     else SL.forEach(function(t,i){var h=DATA.h.filter(function(x){return x.day===iso(d)&&x.slot_time===t})[0],b=el("button","sl"+(h?(h.booking_id?" b":" x"):""),t);b.type="button";
       b.onclick=function(){if(h&&h.booking_id)return;act(rpc(h?"admin_unblock":"admin_block",{p_day:iso(d),p_slot:i}))};r.appendChild(b)});
     wk.appendChild(r)})(n);card.appendChild(wk);
-  card.appendChild(el("p","cap","Tap a free time to block it (lunch, a day off). Tap a blocked time to open it again. Blocked times disappear for clients."));c.appendChild(card);
+  card.appendChild(el("p","cap","Tap a free time to block it (lunch, a day off). Tap a blocked time to open it again. Blocked times disappear for clients."));c.appendChild(card);hoursCard(c);photosCard(c);
   var nc=el("div","card"),ios=/iphone|ipad/i.test(navigator.userAgent),sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
   nc.innerHTML='<h2>Notifications</h2><p class="cap" id="nm0"></p><button class="btn" id="ng">Turn on alerts on this device</button><p class="cap" id="nm"></p>';c.appendChild(nc);
   $("nm0").textContent=ios&&!sa?"On iPhone: tap Share in Safari, choose Add to Home Screen, then open Hazel from your Home Screen and come back here.":"Get an alert on this device when a client books, asks for a change, or cancels.";
