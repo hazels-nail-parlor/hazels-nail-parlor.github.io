@@ -138,7 +138,7 @@ document.addEventListener("click",function(){setTimeout(stage,0)});stage();
 
 /* gallery expand */
 $("gal").addEventListener("click",function(e){var c=e.target.closest(".cell"),im=c&&c.querySelector("img");if(!im)return;
- var r=c.getBoundingClientRect(),o=el("div","lb"),b=new Image();b.src=im.src;b.alt="";o.appendChild(b);document.body.appendChild(o);
+ var r=c.getBoundingClientRect(),o=el("div","lb"),b=new Image();b.src=im.src;b.alt="";o.appendChild(b);var bt=el("button","btn","Book this design");bt.style.cssText="position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%)";bt.onclick=function(ev){ev.stopPropagation();$("nt").value="I’d like this design (gallery photo "+(Array.prototype.indexOf.call($("gal").children,c)+1)+").";close();setTimeout(function(){$("book").scrollIntoView({behavior:"smooth"})},320)};o.appendChild(bt);document.body.appendChild(o);
  var reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
  function close(){if(reduce||!b.animate){o.remove();return}var f=b.getBoundingClientRect();b.animate([{transform:"none"},{transform:"translate("+(r.left+r.width/2-f.left-f.width/2)+"px,"+(r.top+r.height/2-f.top-f.height/2)+"px) scale("+r.width/f.width+")"}],{duration:300,easing:"ease-in"}).onfinish=function(){o.remove()}}
  o.onclick=close;document.addEventListener("keydown",function k(ev){if(ev.key==="Escape"){close();document.removeEventListener("keydown",k)}});

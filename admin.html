@@ -44,15 +44,15 @@ function loginView(){$("out").hidden=true;document.title="Hazel admin";var c=$("
     fetch(CFG.SB_URL+"/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+"/admin"),{method:"POST",headers:{apikey:CFG.SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:em})}).then(j).then(function(){$("lerr").style.color="var(--mute)";$("lerr").textContent="If that email is registered, a reset link is on its way."}).catch(function(){$("lerr").textContent="Couldn’t send the email. Please try again in a few minutes."})}}
 
 function skel(){$("out").hidden=false;var c=$("app");c.innerHTML="";[40,70,160,110].forEach(function(h){var d=el("div","sk");d.style.height=h+"px";c.appendChild(d)})}
-function load(quiet){if(!A){loginView();return}if(!quiet)skel();
-  Promise.all([api("/rest/v1/bookings?select=*&order=day.asc,created_at.asc"),api("/rest/v1/slot_holds?select=day,slot,booking_id"),api("/rest/v1/settings?select=slot_times,work_days&id=eq.1")]).then(function(x){
+function load(quiet){if(!A){loginView();return}if(!quiet){skel();rpc("release_expired").catch(function(){})}
+  Promise.all([api("/rest/v1/bookings?select=*&order=day.asc,created_at.asc"),api("/rest/v1/slot_holds?select=day,slot,slot_time,booking_id"),api("/rest/v1/settings?select=slot_times,work_days&id=eq.1")]).then(function(x){
     if(!x[2].length){var c=$("app");c.innerHTML="";c.appendChild(el("div","card","This account isn’t set up as an admin. Check your email is listed in 02_admins.sql."));$("out").hidden=false;return}
-    var sig=JSON.stringify([x[0].map(function(b){return[b.id,b.status,b.day,b.slots,b.proposed_slot]}),x[1]]);if(quiet&&sig===LAST)return;LAST=sig;DATA.b=x[0];DATA.h=x[1];SL=x[2][0].slot_times;WK=x[2][0].work_days;if(!quiet)anim=true;draw();if(!cleaned){cleaned=true;cleanup()}
+    var sig=JSON.stringify([x[0].map(function(b){return[b.id,b.status,b.day,b.times,b.proposed_day,b.proposed_times]}),x[1]]);if(quiet&&sig===LAST)return;LAST=sig;DATA.b=x[0];DATA.h=x[1];SL=x[2][0].slot_times;WK=x[2][0].work_days;if(!quiet)anim=true;draw();if(!cleaned){cleaned=true;cleanup()}
   }).catch(function(e){if(e.message==="auth"||e.status===401||/JWT|expired/i.test(e.message)){signOut()}else if(!quiet){$("app").innerHTML="";$("app").appendChild(el("div","card","Couldn’t load bookings. Check your connection and refresh."))}})}
 function setSt(b,st,msg){b.status=st;LAST="";draw();act(rpc("admin_set_status",{p_id:b.id,p_status:st}),msg)}
 function act(p,ok){return p.then(function(){if(ok)toast(ok);load(true)}).catch(function(e){toast(e.message==="slot_taken"?"That slot was just taken.":e.message==="unsupported"?"This booking can’t be moved here. Message the client.":"Something went wrong. Please try again.");load(true)})}
-function tl(b){return b.slots.length?SL[b.slots[0]]+(b.slots.length>1?" (2 slots)":""):"By arrangement"+(b.preferred?" · "+b.preferred:"")}
-function badge(s){return "badge "+(s==="Confirmed"?"ok":(s==="Declined"||s==="Cancelled")?"no":s==="New time proposed"?"nt":"")}
+function tl(b){return b.times&&b.times.length?b.times[0]+(b.times.length>1?" (2 slots)":""):"By arrangement"+(b.preferred?" · "+b.preferred:"")}
+function badge(s){return "badge "+(s==="Confirmed"?"ok":(s==="Declined"||s==="Cancelled")?"no":(s==="New time proposed"||s==="Change requested")?"nt":"")}
 function waNum(p){var d=p.replace(/\D/g,"");return d.charAt(0)==="0"?"265"+d.slice(1):d}
 
 function delPhotos(b,fs){return api("/storage/v1/object/inspo",{method:"DELETE",body:JSON.stringify({prefixes:fs.map(function(f){return b.token+"/"+f.name})})})}
@@ -68,12 +68,16 @@ function openImg(th){var r=th.getBoundingClientRect(),o=el("div","lb"),b=new Ima
 function cleanup(){var lim=t0();lim.setDate(lim.getDate()-CLEAN_DAYS);var lo=t0();lo.setDate(lo.getDate()-60);
   DATA.b.filter(function(b){var d=pd(b.day);return d<lim&&d>lo}).forEach(function(b){listPhotos(b).then(function(fs){if(fs.length)return delPhotos(b,fs)}).catch(function(){})})}
 
-function picker(b,card,label,fn){if(card.querySelector(".pk"))return;var p=el("div","chips pk");p.style.marginTop="10px";var taken=DATA.h.filter(function(h){return h.day===b.day}).map(function(h){return h.slot});
-  SL.forEach(function(t,i){if(taken.indexOf(i)>-1)return;var x=el("button","chip",t);x.type="button";x.onclick=function(){act(rpc(fn,{p_id:b.id,p_slot:i}),label)};p.appendChild(x)});
-  if(!p.children.length)p.appendChild(el("small","","No free slots that day."));card.appendChild(p)}
+function picker(b,card,label,fn){if(card.querySelector(".pk"))return;var p=el("div","pk");p.style.marginTop="10px";
+  var di=el("input");di.type="date";var mn=t0();mn.setDate(mn.getDate()+1);di.min=iso(mn);di.value=b.day>iso(mn)?b.day:iso(mn);
+  var sl=el("div","chips");sl.style.marginTop="8px";
+  function fill(){sl.innerHTML="";var need=Math.max(1,b.times.length),dk=di.value,tk=DATA.h.filter(function(h){return h.day===dk}).map(function(h){return h.slot_time});
+    for(var i=0;i+need<=SL.length;i++){var ok=true;for(var j=0;j<need;j++)if(tk.indexOf(SL[i+j])>-1)ok=false;if(!ok)continue;(function(i){var x=el("button","chip",SL[i]);x.type="button";x.onclick=function(){act(rpc(fn,{p_id:b.id,p_day:dk,p_slot:i}),label)};sl.appendChild(x)})(i)}
+    if(!sl.children.length)sl.appendChild(el("small","","No free times that day."))}
+  di.onchange=fill;p.appendChild(el("label","","Pick a day"));p.appendChild(di);p.appendChild(sl);card.appendChild(p);fill()}
 
 function draw(){var c=$("app");c.innerHTML="";c.className=anim?"anim"+(dir?" d-"+dir:""):"";anim=false;dir="";$("out").hidden=false;
-  var pend=DATA.b.filter(function(b){return b.status==="Pending"||b.status==="New time proposed"}),today=t0(),lim7=(function(){var d=t0();d.setDate(d.getDate()-CLEAN_DAYS);return d})();
+  var pend=DATA.b.filter(function(b){return b.status==="Pending"||b.status==="New time proposed"||b.status==="Change requested"}),today=t0(),lim7=(function(){var d=t0();d.setDate(d.getDate()-CLEAN_DAYS);return d})();
   document.title=(pend.length?"("+pend.length+") ":"")+"Hazel admin";
   c.appendChild(el("h2","","Hello, Hazel"));var tb=el("div","tabs");["Bookings","Settings"].forEach(function(t){var b=el("button","tab",t);b.type="button";b.setAttribute("aria-pressed",t===TAB);b.onclick=function(){dir=t==="Settings"?"r":"l";TAB=t;go()};tb.appendChild(b)});c.appendChild(tb);if(TAB==="Settings"){settings(c,today);return}
   var sg=el("div","stats");[[pend.length,"Need you"],[DATA.b.filter(function(b){return b.status==="Confirmed"&&pd(b.day)>=today}).length,"Upcoming"],[DATA.h.filter(function(h){return !h.booking_id}).length,"Blocked slots"]].forEach(function(x){var t=el("div","stat");t.appendChild(el("b","",x[0]));t.appendChild(el("small","",x[1]));sg.appendChild(t)});c.appendChild(sg);
@@ -81,7 +85,7 @@ function draw(){var c=$("app");c.innerHTML="";c.className=anim?"anim"+(dir?" d-"
   var fc=el("div","chips");["Pending","Upcoming","History"].forEach(function(f){var b=el("button","chip",f);b.type="button";b.setAttribute("aria-pressed",f===FILT);b.onclick=function(){FILT=f;go()};fc.appendChild(b)});c.appendChild(fc);
   var lo=new Date(today);lo.setDate(lo.getDate()-HIST);
   var L=DATA.b.filter(function(b){var d=pd(b.day),gone=b.status==="Declined"||b.status==="Cancelled";
-    if(FILT==="Pending")return b.status==="Pending"||b.status==="New time proposed";
+    if(FILT==="Pending")return b.status==="Pending"||b.status==="New time proposed"||b.status==="Change requested";
     if(FILT==="Upcoming")return b.status==="Confirmed"&&d>=today;
     return (d<today||gone)&&d>=lo});
   if(FILT==="History")L=L.slice().reverse();
@@ -94,13 +98,14 @@ function draw(){var c=$("app");c.innerHTML="";c.className=anim?"anim"+(dir?" d-"
     var wa=el("a","","WhatsApp");wa.href="https://wa.me/"+waNum(b.phone)+"?text="+encodeURIComponent("Hi "+b.name.split(" ")[0]+", it’s Hazel about your booking "+b.ref+".");wa.target="_blank";wa.rel="noopener";info.appendChild(wa);
     if(b.email)info.appendChild(document.createTextNode(" · "+b.email));
     if(b.notes)info.appendChild(document.createTextNode(" — “"+b.notes+"”"));ci.appendChild(info);
-    var r=el("div","row"),one=b.slots.length===1;
+    var r=el("div","row"),one=b.times.length>0;
     if(b.status==="Pending"&&pd(b.day)>=today){var ac=el("button","btn","Accept");ac.onclick=function(){setSt(b,"Confirmed","Confirmed.")};r.appendChild(ac);
       if(one){var nt=el("button","btn o","New time");nt.onclick=function(){picker(b,ci,"New time sent to the client.","admin_propose")};r.appendChild(nt)}
       var dc=el("button","btn o","Decline");dc.onclick=function(){setSt(b,"Declined","Declined.")};r.appendChild(dc)}
     if(b.status==="Confirmed"&&pd(b.day)>=today){if(one){var mv=el("button","btn o","Move");mv.onclick=function(){picker(b,ci,"Moved.","admin_move")};r.appendChild(mv)}
       var cn=el("button","btn o","Cancel");cn.onclick=function(){setSt(b,"Cancelled","Cancelled.")};r.appendChild(cn)}
-    if(b.status==="New time proposed")r.appendChild(el("small","","Waiting for the client to accept"));
+    if(b.status==="New time proposed")r.appendChild(el("small","","Suggested "+fmt(pd(b.proposed_day))+" · "+(b.proposed_times||[]).join(" + ")+". Waiting for the client."));
+    if(b.status==="Change requested"){r.appendChild(el("small","","Wants "+fmt(pd(b.proposed_day))+" · "+(b.proposed_times||[]).join(" + ")));var ya=el("button","btn","Accept change");ya.onclick=function(){act(rpc("admin_resolve_change",{p_id:b.id,p_accept:true}),"Change accepted.")};var na=el("button","btn o","Decline change");na.onclick=function(){act(rpc("admin_resolve_change",{p_id:b.id,p_accept:false}),"Change declined.")};r.appendChild(ya);r.appendChild(na)}
     ci.appendChild(r);k.appendChild(cb);if(OPEN[b.id])ensure();c.appendChild(k)});Array.prototype.forEach.call(c.querySelectorAll(".card"),function(x,i){x.style.animationDelay=Math.min(i,8)*70+"ms"});if(FILT==="History"){var mo=el("button","btn o","Show 30 more days");mo.onclick=function(){HIST+=30;go()};c.appendChild(mo);var hn=el("p","cap","Older bookings stay saved in the database.");hn.style.marginTop="12px";c.appendChild(hn)}}
 
 
@@ -111,7 +116,7 @@ function settings(c,today){var card=el("div","card");card.appendChild(el("h2",""
   var wk=el("div","wk");
   for(var n=0;n<7;n++)(function(n){var d=new Date(s0);d.setDate(d.getDate()+n);var w=WK.indexOf(d.getDay())>-1,r=el("div","rowd");r.appendChild(el("span","dl",fmt(d)));
     if(!w){var a=el("span","dl","By arrangement");a.style.flex="1";r.appendChild(a)}
-    else SL.forEach(function(t,i){var h=DATA.h.filter(function(x){return x.day===iso(d)&&x.slot===i})[0],b=el("button","sl"+(h?(h.booking_id?" b":" x"):""),t);b.type="button";
+    else SL.forEach(function(t,i){var h=DATA.h.filter(function(x){return x.day===iso(d)&&x.slot_time===t})[0],b=el("button","sl"+(h?(h.booking_id?" b":" x"):""),t);b.type="button";
       b.onclick=function(){if(h&&h.booking_id)return;act(rpc(h?"admin_unblock":"admin_block",{p_day:iso(d),p_slot:i}))};r.appendChild(b)});
     wk.appendChild(r)})(n);card.appendChild(wk);
   card.appendChild(el("p","cap","Tap a free time to block it (lunch, a day off). Tap a blocked time to open it again. Blocked times disappear for clients."));c.appendChild(card);
