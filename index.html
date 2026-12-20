@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <script>if(/type=(invite|recovery)/.test(location.hash))location.replace("admin.html"+location.hash)</script>
-<title>Hazel: Book your nails</title>
+<title>Nailed by Hazel: Book your nails</title>
 <meta name="claude:search" content="Clickable prototype of a nail studio website in burgundy and gold. Clients choose a service, pick a free slot, and get a status page. A demo dashboard lets the owner accept or decline requests. Four logo styles can be switched. Uses sample data only.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta property="og:title" content="Hazel: Book your nails"><meta property="og:description" content="Gel, acrylics, pedicures and lashes. Pick a time and request your slot."><meta property="og:image" content="https://hazels-nail-parlor.github.io/images/hero.jpg">
+<meta property="og:title" content="Nailed by Hazel: Book your nails"><meta property="og:description" content="Gel, acrylics, pedicures and lashes. Pick a time and request your slot."><meta property="og:image" content="https://hazels-nail-parlor.github.io/images/hero.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn" data-go="book">Book now</button></header>
@@ -68,7 +68,7 @@ function only(p,b){Array.prototype.forEach.call(p.querySelectorAll("button"),fun
 var LOGOS=[
  function(){return '<svg viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="20" stroke="#b8914a" stroke-width="2"/><text x="22" y="28" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" font-weight="600" fill="#6b1d2f">H</text></svg>'},
  function(){return 'Hazel'},
- function(){return '<svg viewBox="0 0 34 44" fill="none"><path d="M17 2C10 2 5 12 5 24c0 10 5 18 12 18s12-8 12-18C29 12 24 2 17 2Z" stroke="#6b1d2f" stroke-width="2.5"/><path d="M12 14c.6-3 2.2-5.5 4-6.6" stroke="#b8914a" stroke-width="2.5" stroke-linecap="round"/></svg><span>Hazel</span>'},
+ function(){return '<svg viewBox="0 0 34 44" fill="none"><path d="M17 2C10 2 5 12 5 24c0 10 5 18 12 18s12-8 12-18C29 12 24 2 17 2Z" stroke="#6b1d2f" stroke-width="2.5"/><path d="M12 14c.6-3 2.2-5.5 4-6.6" stroke="#b8914a" stroke-width="2.5" stroke-linecap="round"/></svg><span class="wm2">Nailed<small>by Hazel</small></span>'},
  function(){return 'Hazel<small>NAILS · LASHES</small>'}
 ];
 function setLogo(n){var e=$("logo");e.className="logo "+(n===1?"l2":n===3?"l4":"");e.innerHTML=LOGOS[n]()}
@@ -185,17 +185,21 @@ function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
 /* ---- about photo (default) and quiet credit ---- */
 var CREDIT="by Kaz",CREDIT_URL="";   // edit or empty to hide
 (function(){var ai=$("aboutImg");ai.onload=function(){ai.hidden=false};ai.onerror=function(){ai.hidden=true};if(!ai.src)ai.src="images/about.jpg";
-  if(CREDIT){var w=$("wm");if(CREDIT_URL){var a=el("a","",CREDIT);a.href=CREDIT_URL;a.target="_blank";a.rel="noopener";w.appendChild(a)}else w.textContent=CREDIT}})();
+  if(CREDIT){var w=$("wm");w.innerHTML='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>';if(CREDIT_URL){var a=el("a","",CREDIT);a.href=CREDIT_URL;a.target="_blank";a.rel="noopener";w.appendChild(a)}else w.appendChild(document.createTextNode(CREDIT))}})();
 
 function pageGallery(srcs){var box=$("gal");box.innerHTML="";var old=$("galMore");if(old)old.remove();
-  var STEP=6,shown=Math.min(STEP,srcs.length),cells=[];
+  var cells=[],shown=0,w=el("div","more"),bt=el("button","btn o");w.id="galMore";bt.type="button";w.appendChild(bt);
+  function cols(){var n=getComputedStyle(box).gridTemplateColumns.split(" ").length;return n>0?n:3}
+  function step(){return cols()*2}
   function load(c){if(c.dataset.l)return;c.dataset.l=1;var im=new Image();im.alt="";im.decoding="async";im.onload=function(){c.appendChild(im)};im.src=c.dataset.s}
-  srcs.forEach(function(u,k){var c=el("div","cell");c.style.background="linear-gradient(150deg,"+GR[k%GR.length]+")";c.dataset.s=u;if(k>=shown)c.hidden=true;else load(c);cells.push(c);box.appendChild(c)});
-  if(srcs.length<=STEP)return;
-  var w=el("div","more"),b=el("button","btn o");w.id="galMore";b.type="button";w.appendChild(b);box.parentNode.insertBefore(w,box.nextSibling);
-  function lab(){b.textContent=shown>=srcs.length?"Show fewer":"Show more ("+(srcs.length-shown)+" more)"}lab();
-  b.onclick=function(){if(shown>=srcs.length){shown=STEP;cells.forEach(function(c,k){c.hidden=k>=STEP;c.classList.remove("pop")});lab();box.scrollIntoView({behavior:"smooth",block:"start"});return}
-    var from=shown;shown=Math.min(shown+STEP,srcs.length);for(var k=from;k<shown;k++){var c=cells[k];c.hidden=false;c.style.animationDelay=((k-from)*90)+"ms";c.classList.add("pop");load(c)}lab()}}
+  function lab(){bt.hidden=srcs.length<=step();bt.textContent=shown>=srcs.length?"Show fewer":"Show more ("+(srcs.length-shown)+" more)"}
+  function apply(anim,from){cells.forEach(function(c,k){if(k<shown){if(c.hidden){c.hidden=false;if(anim){c.style.animationDelay=((k-from)*90)+"ms";c.classList.add("pop")}}load(c)}else{c.hidden=true;c.classList.remove("pop")}});lab()}
+  srcs.forEach(function(u,k){var c=el("div","cell");c.style.background="linear-gradient(150deg,"+GR[k%GR.length]+")";c.dataset.s=u;c.hidden=true;cells.push(c);box.appendChild(c)});
+  box.parentNode.insertBefore(w,box.nextSibling);
+  shown=Math.min(step(),srcs.length);apply(false,0);
+  bt.onclick=function(){if(shown>=srcs.length){shown=step();apply(false,0);box.scrollIntoView({behavior:"smooth",block:"start"});return}
+    var from=shown;shown=Math.min(shown+step(),srcs.length);apply(true,from)};
+  var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){var n=cols();shown=Math.min(srcs.length,Math.max(n*2,Math.ceil(shown/n)*n));apply(false,0)},150)})}
 /* ---- page text managed from the dashboard ---- */
 fetch(CFG.SB_URL+"/rest/v1/site_content?select=key,value",{headers:{apikey:CFG.SB_KEY}}).then(function(r){return r.ok?r.json():[]}).then(function(rows){rows.forEach(function(x){if(!x.value)return;
   if(x.key==="about_text")document.querySelector(".about p").textContent=x.value;

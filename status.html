@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <header><a class="logo" id="logo" href="./" style="text-decoration:none"></a><a class="btn o" href="./" style="text-decoration:none;display:inline-flex;align-items:center">Home</a></header>
@@ -15,7 +15,7 @@
 <script src="config.js?v=7"></script><script src="api.js?v=7"></script>
 <script>var $=function(i){return document.getElementById(i)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-$("logo").innerHTML='<svg viewBox="0 0 34 44" fill="none"><path d="M17 2C10 2 5 12 5 24c0 10 5 18 12 18s12-8 12-18C29 12 24 2 17 2Z" stroke="#6b1d2f" stroke-width="2.5"/><path d="M12 14c.6-3 2.2-5.5 4-6.6" stroke="#b8914a" stroke-width="2.5" stroke-linecap="round"/></svg><span>Hazel</span>';
+$("logo").innerHTML='<svg viewBox="0 0 34 44" fill="none"><path d="M17 2C10 2 5 12 5 24c0 10 5 18 12 18s12-8 12-18C29 12 24 2 17 2Z" stroke="#6b1d2f" stroke-width="2.5"/><path d="M12 14c.6-3 2.2-5.5 4-6.6" stroke="#b8914a" stroke-width="2.5" stroke-linecap="round"/></svg><span class="wm2">Nailed<small>by Hazel</small></span>';
 var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 var T=new URLSearchParams(location.search).get("t");try{if(!T)T=localStorage.getItem("hz_token")}catch(e){}
 var CF={slot_times:["10:00","12:00","14:00","16:00"],work_days:[2,3,4,5,6],cutoff_hours:24,days_ahead:28},B=null,armed=false,OPENP=false,FLASH="";
