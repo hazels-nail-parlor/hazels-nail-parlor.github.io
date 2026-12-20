@@ -7,7 +7,7 @@
 <link rel="manifest" href="admin.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="theme-color" content="#6b1d2f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hazel">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn o" id="out" hidden>Sign out</button></header>
@@ -143,8 +143,8 @@ function photosCard(c){var card=el("div","card"),box=el("div",""),ps=el("p","cap
   function load(){api("/rest/v1/site_photos?select=*&order=position.asc,created_at.asc").then(function(r){PHOTOS=r;paint()}).catch(function(){box.textContent="Couldn’t load photos."})}
   function replace(slot,cur,f){ps.textContent="Uploading…";upload(f,slot).then(function(name){return (cur?api("/rest/v1/site_photos?id=eq."+cur.id,{method:"DELETE"}):Promise.resolve()).then(function(){return addRow(slot,name,0)})}).then(function(){if(cur)rmFile(cur.path);ps.textContent="Saved. It shows on the site straight away.";load()}).catch(fail)}
   function paint(){box.innerHTML="";
-    [["hero","Banner at the top","images/hero.jpg"],["gel","Gel","images/gel.jpg"],["acrylic","Acrylic","images/acrylic.jpg"],["pedicure","Pedicure","images/pedicure.jpg"],["lashes","Lashes","images/lashes.jpg"]].forEach(function(s){
-      var cur=PHOTOS.filter(function(p){return p.slot===s[0]})[0],r=el("div","prow"),im=el("img"),m=el("div","");im.src=cur?base+cur.path:s[2];im.alt=s[1];
+    [["hero","Banner at the top","images/hero.jpg"],["gel","Gel","images/gel.jpg"],["acrylic","Acrylic","images/acrylic.jpg"],["pedicure","Pedicure","images/pedicure.jpg"],["lashes","Lashes","images/lashes.jpg"],["about","About photo","images/about.jpg"]].forEach(function(s){
+      var cur=PHOTOS.filter(function(p){return p.slot===s[0]})[0],r=el("div","prow"),im=el("img"),m=el("div","");im.src=cur?base+cur.path:s[2];im.alt=s[1];im.onerror=function(){im.style.visibility="hidden"};
       m.appendChild(el("b","",s[1]));m.appendChild(el("small","",cur?"Your photo":"Default photo"));var b=el("button","btn o","Replace");b.onclick=function(){chooseFiles(false,function(fs){replace(s[0],cur,fs[0])})};
       r.appendChild(im);r.appendChild(m);r.appendChild(b);box.appendChild(r)});
     box.appendChild(el("h3","","Gallery"));

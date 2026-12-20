@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:title" content="Hazel: Book your nails"><meta property="og:description" content="Gel, acrylics, pedicures and lashes. Pick a time and request your slot."><meta property="og:image" content="https://hazels-nail-parlor.github.io/images/hero.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn" data-go="book">Book now</button></header>
@@ -37,12 +37,21 @@
       <button class="btn" id="send" style="width:100%">Request booking</button></div>
     </section>
     <section><h2>Already booked?</h2><div class="card"><button class="btn o" id="fb">Find my booking</button><div id="fbp" hidden style="margin-top:12px"><label for="fr">Reference code</label><input id="fr" placeholder="NB-4K7Q"><label for="fp">Phone number</label><input id="fp" type="tel"><button class="btn" id="fgo">Find</button><p class="err" id="fe"></p></div></div></section>
-    <section><h2>Good to know</h2><details><summary>Can I bring a friend?</summary><p>Yes. Add a second session and book back-to-back slots, or book separately.</p></details><details><summary>Can I change my booking?</summary><p>Yes, from your private link, up to 24 hours before. After that, message me on WhatsApp.</p></details><details><summary>Running late?</summary><p>Message me as soon as you can. Placeholder: Hazel will set her late policy.</p></details><details><summary>Do you remove old sets?</summary><p>Yes, choose a soak off when you book.</p></details></section>
+    <section id="about"><h2>About Hazel</h2><div class="about"><img id="aboutImg" alt="Hazel" hidden><p>Hi, I’m Hazel. I do gel, acrylics, pedicures and lashes, and I love sending you home feeling like yourself. Show me a photo or tell me your idea and we’ll make it happen.</p></div></section>
+    <section><h2>Good to know</h2>
+      <details><summary>How does booking work?</summary><p>Pick a service, a day and a time, then send your request. Hazel confirms it, and you can check the status any time on your private booking link. No account needed.</p></details>
+      <details><summary>Can I show you a design?</summary><p>Yes. Tap any gallery photo and choose Book this design, or add your own photos in the booking form.</p></details>
+      <details><summary>Can I bring a friend?</summary><p>Yes. Add a second session for back-to-back slots, or book separately.</p></details>
+      <details><summary>Can I change or cancel my booking?</summary><p>Yes, from your private link, up to 24 hours before. After that, message Hazel on WhatsApp.</p></details>
+      <details><summary>Running late?</summary><p>Please message Hazel on WhatsApp as soon as you can.</p></details>
+      <details><summary>Do you remove old sets?</summary><p>Yes. Choose a soak off when you book.</p></details>
+    </section>
     <section><h2>Find us</h2><div class="card"><b>Tuesday to Saturday</b><br>Sundays and other days by arrangement.<br>Location and map go here.<div class="row"><a class="btn o" id="wa" href="#" style="text-decoration:none;display:inline-flex;align-items:center">WhatsApp</a><a class="btn o" id="ig" href="#" style="text-decoration:none;display:inline-flex;align-items:center">Instagram</a><a class="btn o" id="tt" href="#" hidden style="text-decoration:none;display:inline-flex;align-items:center">TikTok</a></div></div></section>
   </div>
 </div>
 
 </main>
+<footer class="wm" id="wm"></footer>
 <button class="btn sticky" id="stick" data-go="book">Book now</button>
 
 
@@ -172,10 +181,15 @@ function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
   fetch(CFG.SB_URL+"/rest/v1/site_photos?select=slot,path&order=position.asc,created_at.asc",{headers:{apikey:CFG.SB_KEY}}).then(function(r){return r.ok?r.json():[]}).then(function(rows){
     var g=[];rows.forEach(function(p){var u="url("+PH+p.path+")";
       if(p.slot==="hero")document.querySelector(".hero").style.setProperty("--hero",u);
-      else if(p.slot==="gallery")g.push(p.path);
+      else if(p.slot==="about")$("aboutImg").src=PH+p.path;else if(p.slot==="gallery")g.push(p.path);
       else Array.prototype.forEach.call(document.querySelectorAll(".tile"),function(t){if(t.textContent.trim().toLowerCase()===p.slot)t.style.setProperty("--img",u)})});
     if(g.length){var box=$("gal");box.innerHTML="";g.forEach(function(path,k){var c=el("div","cell");c.style.background="linear-gradient(150deg,"+GR[k%GR.length]+")";var im=new Image();im.alt="";im.onload=function(){c.appendChild(im)};im.src=PH+path;box.appendChild(c)})}
   }).catch(function(){})})();
+
+/* ---- about photo (default) and quiet credit ---- */
+var CREDIT="Site by Worketech",CREDIT_URL="";   // edit or empty to hide
+(function(){var ai=$("aboutImg");ai.onload=function(){ai.hidden=false};ai.onerror=function(){ai.hidden=true};if(!ai.src)ai.src="images/about.jpg";
+  if(CREDIT){var w=$("wm");if(CREDIT_URL){var a=el("a","",CREDIT);a.href=CREDIT_URL;a.target="_blank";a.rel="noopener";w.appendChild(a)}else w.textContent=CREDIT}})();
 </script>
 </body>
 </html>
