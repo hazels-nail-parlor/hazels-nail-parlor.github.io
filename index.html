@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:title" content="Hazel: Book your nails"><meta property="og:description" content="Gel, acrylics, pedicures and lashes. Pick a time and request your slot."><meta property="og:image" content="https://hazels-nail-parlor.github.io/images/hero.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn" data-go="book">Book now</button></header>
@@ -37,16 +37,12 @@
       <button class="btn" id="send" style="width:100%">Request booking</button></div>
     </section>
     <section><h2>Already booked?</h2><div class="card"><button class="btn o" id="fb">Find my booking</button><div id="fbp" hidden style="margin-top:12px"><label for="fr">Reference code</label><input id="fr" placeholder="NB-4K7Q"><label for="fp">Phone number</label><input id="fp" type="tel"><button class="btn" id="fgo">Find</button><p class="err" id="fe"></p></div></div></section>
-    <section id="about"><h2>About Hazel</h2><div class="about"><img id="aboutImg" alt="Hazel" hidden><p>Hi, I’m Hazel. I do gel, acrylics, pedicures and lashes, and I love sending you home feeling like yourself. Show me a photo or tell me your idea and we’ll make it happen.</p></div></section>
-    <section><h2>Good to know</h2>
-      <details><summary>How does booking work?</summary><p>Pick a service, a day and a time, then send your request. Hazel confirms it, and you can check the status any time on your private booking link. No account needed.</p></details>
-      <details><summary>Can I show you a design?</summary><p>Yes. Tap any gallery photo and choose Book this design, or add your own photos in the booking form.</p></details>
-      <details><summary>Can I bring a friend?</summary><p>Yes. Add a second session for back-to-back slots, or book separately.</p></details>
-      <details><summary>Can I change or cancel my booking?</summary><p>Yes, from your private link, up to 24 hours before. After that, message Hazel on WhatsApp.</p></details>
-      <details><summary>Running late?</summary><p>Please message Hazel on WhatsApp as soon as you can.</p></details>
-      <details><summary>Do you remove old sets?</summary><p>Yes. Choose a soak off when you book.</p></details>
-    </section>
-    <section><h2>Find us</h2><div class="card"><b>Tuesday to Saturday</b><br>Sundays and other days by arrangement.<br>Location and map go here.<div class="row"><a class="btn o" id="wa" href="#" style="text-decoration:none;display:inline-flex;align-items:center">WhatsApp</a><a class="btn o" id="ig" href="#" style="text-decoration:none;display:inline-flex;align-items:center">Instagram</a><a class="btn o" id="tt" href="#" hidden style="text-decoration:none;display:inline-flex;align-items:center">TikTok</a></div></div></section>
+    <section id="about"><h2>About Hazel</h2><div class="about"><img id="aboutImg" alt="Hazel" hidden><p>Hi, I’m Hazel Jordan, a nail artist in Lilongwe. I’m all about long-lasting nails and great customer service. Show me a photo or tell me your idea and we’ll make it happen. Bookings and walk-ins are welcome.</p></div></section>
+    <section><h2>Good to know</h2><div id="faqList"><details><summary>How does booking work?</summary><p>You pick a service, a day and a time, then send me your request. I’ll confirm it, and you can check the status any time on your private booking link. No account needed.</p></details><details><summary>Can I show you a design?</summary><p>Yes please! Tap any photo in my gallery and choose Book this design, or add your own photos in the booking form.</p></details><details><summary>Can I bring a friend?</summary><p>Of course. Add a second session for back-to-back slots, or book separately.</p></details><details><summary>Can I change or cancel my booking?</summary><p>Yes, from your private link, up to 24 hours before. After that, message me on WhatsApp and I’ll see what I can do.</p></details><details><summary>Do you take walk-ins?</summary><p>Yes, when I have space. Booking guarantees your time, so I’d recommend it.</p></details><details><summary>Running late?</summary><p>Please message me on WhatsApp as soon as you can so I can plan around it.</p></details><details><summary>Do you remove old sets?</summary><p>Yes. Choose a soak off when you book.</p></details></div></section>
+    <section><h2>Find us</h2><div class="card"><div id="findText" style="white-space:pre-line">Tuesday to Saturday
+Sundays and other days by arrangement.
+Bookings and walk-ins welcome.
+Lilongwe, Area 47/5 (Zodiac)</div><div class="row"><a class="btn o" id="wa" href="#" style="text-decoration:none;display:inline-flex;align-items:center">WhatsApp</a><a class="btn o" id="ig" href="#" style="text-decoration:none;display:inline-flex;align-items:center">Instagram</a><a class="btn o" id="tt" href="#" hidden style="text-decoration:none;display:inline-flex;align-items:center">TikTok</a></div></div></section>
   </div>
 </div>
 
@@ -183,13 +179,28 @@ function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
       if(p.slot==="hero")document.querySelector(".hero").style.setProperty("--hero",u);
       else if(p.slot==="about")$("aboutImg").src=PH+p.path;else if(p.slot==="gallery")g.push(p.path);
       else Array.prototype.forEach.call(document.querySelectorAll(".tile"),function(t){if(t.textContent.trim().toLowerCase()===p.slot)t.style.setProperty("--img",u)})});
-    if(g.length){var box=$("gal");box.innerHTML="";g.forEach(function(path,k){var c=el("div","cell");c.style.background="linear-gradient(150deg,"+GR[k%GR.length]+")";var im=new Image();im.alt="";im.onload=function(){c.appendChild(im)};im.src=PH+path;box.appendChild(c)})}
+    if(g.length)pageGallery(g.map(function(p){return PH+p}));
   }).catch(function(){})})();
 
 /* ---- about photo (default) and quiet credit ---- */
-var CREDIT="Site by Kaz",CREDIT_URL="";   // edit or empty to hide
+var CREDIT="by Kaz",CREDIT_URL="";   // edit or empty to hide
 (function(){var ai=$("aboutImg");ai.onload=function(){ai.hidden=false};ai.onerror=function(){ai.hidden=true};if(!ai.src)ai.src="images/about.jpg";
   if(CREDIT){var w=$("wm");if(CREDIT_URL){var a=el("a","",CREDIT);a.href=CREDIT_URL;a.target="_blank";a.rel="noopener";w.appendChild(a)}else w.textContent=CREDIT}})();
+
+function pageGallery(srcs){var box=$("gal");box.innerHTML="";var old=$("galMore");if(old)old.remove();
+  var STEP=6,shown=Math.min(STEP,srcs.length),cells=[];
+  function load(c){if(c.dataset.l)return;c.dataset.l=1;var im=new Image();im.alt="";im.decoding="async";im.onload=function(){c.appendChild(im)};im.src=c.dataset.s}
+  srcs.forEach(function(u,k){var c=el("div","cell");c.style.background="linear-gradient(150deg,"+GR[k%GR.length]+")";c.dataset.s=u;if(k>=shown)c.hidden=true;else load(c);cells.push(c);box.appendChild(c)});
+  if(srcs.length<=STEP)return;
+  var w=el("div","more"),b=el("button","btn o");w.id="galMore";b.type="button";w.appendChild(b);box.parentNode.insertBefore(w,box.nextSibling);
+  function lab(){b.textContent=shown>=srcs.length?"Show fewer":"Show more ("+(srcs.length-shown)+" more)"}lab();
+  b.onclick=function(){if(shown>=srcs.length){shown=STEP;cells.forEach(function(c,k){c.hidden=k>=STEP;c.classList.remove("pop")});lab();box.scrollIntoView({behavior:"smooth",block:"start"});return}
+    var from=shown;shown=Math.min(shown+STEP,srcs.length);for(var k=from;k<shown;k++){var c=cells[k];c.hidden=false;c.style.animationDelay=((k-from)*90)+"ms";c.classList.add("pop");load(c)}lab()}}
+/* ---- page text managed from the dashboard ---- */
+fetch(CFG.SB_URL+"/rest/v1/site_content?select=key,value",{headers:{apikey:CFG.SB_KEY}}).then(function(r){return r.ok?r.json():[]}).then(function(rows){rows.forEach(function(x){if(!x.value)return;
+  if(x.key==="about_text")document.querySelector(".about p").textContent=x.value;
+  else if(x.key==="find_text")$("findText").textContent=x.value;
+  else if(x.key==="faq"){try{var f=JSON.parse(x.value);if(f.length){var l=$("faqList");l.innerHTML="";f.forEach(function(q){var d=el("details");d.appendChild(el("summary","",q.q));d.appendChild(el("p","",q.a));l.appendChild(d)})}}catch(e){}}})}).catch(function(){});
 </script>
 </body>
 </html>

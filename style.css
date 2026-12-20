@@ -120,3 +120,6 @@ main{padding-bottom:110px}
 .chosen{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin:0 0 14px}.chosen img{width:64px;height:64px;object-fit:cover;border-radius:12px}.chosen div{flex:1}.chosen small{display:block;color:var(--mute)}
 .about{display:grid;gap:16px;align-items:center}.about img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px}.about p{margin:0;font-size:17px;line-height:1.6}@media (min-width:700px){.about{grid-template-columns:220px 1fr}}
 .wm{max-width:1000px;margin:0 auto;padding:0 18px 18px;text-align:right;font-size:11px;letter-spacing:.04em;color:var(--mute);opacity:.5}.wm a{color:inherit;text-decoration:none}
+.card a.btn:not(.o){color:#fff}.card a.btn.o{color:var(--wine)}
+.pop{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}.more{text-align:center;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
