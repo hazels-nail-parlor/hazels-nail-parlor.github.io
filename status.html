@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header><a class="logo" id="logo" href="./" style="text-decoration:none"></a><a class="btn o" href="./" style="text-decoration:none;display:inline-flex;align-items:center">Home</a></header>
@@ -68,6 +68,8 @@ function draw(b){var c=$("st");c.innerHTML="";OPENP=false;
     nw.appendChild(el("small","",st==="New time proposed"?"Hazel suggests":"You asked for"));nw.appendChild(el("b","",fmt(pd(b.proposed_day))+" · "+tl(b.proposed_times)));
     cm.appendChild(o);cm.appendChild(ar);cm.appendChild(nw);c.appendChild(cm)}
   var k=el("div","card");rows.forEach(function(r){var row=el("div","kv");row.appendChild(el("span","",r[0]));row.appendChild(el("b","",r[1]));k.appendChild(row)});c.appendChild(k);
+  if(b.notes){var nt=el("div","card");nt.appendChild(el("small","","Your notes"));nt.appendChild(el("p","",b.notes)).style.margin="4px 0 0";c.appendChild(nt)}
+  if(b.inspo_thumbs&&b.inspo_thumbs.length){var ph=el("div","card");ph.appendChild(el("small","","Your design photos"));var gr=el("div","row");gr.style.marginTop="8px";b.inspo_thumbs.forEach(function(u){var im=el("img");im.src=u;im.alt="Design photo";im.style.cssText="width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line)";gr.appendChild(im)});ph.appendChild(gr);c.appendChild(ph)}
   if(new URLSearchParams(location.search).get("up")==="fail")c.appendChild(el("p","note","Your booking is in, but your photos didn’t upload. Please send them to Hazel on WhatsApp."));
   var row=el("div","row"),msg=el("p","note");msg.hidden=true;
   if(st==="New time proposed"){var ac=el("button","btn","Accept new time");ac.onclick=function(){ac.disabled=true;rpc("client_accept",{p_token:T}).then(function(){FLASH="You’re confirmed for the new time.";load(true)}).catch(function(e){ac.disabled=false;fail(e,msg)})};row.appendChild(ac);
