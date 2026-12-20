@@ -187,7 +187,7 @@ function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
   }).catch(function(){})})();
 
 /* ---- about photo (default) and quiet credit ---- */
-var CREDIT="Site by Worketech",CREDIT_URL="";   // edit or empty to hide
+var CREDIT="Site by Kaz",CREDIT_URL="";   // edit or empty to hide
 (function(){var ai=$("aboutImg");ai.onload=function(){ai.hidden=false};ai.onerror=function(){ai.hidden=true};if(!ai.src)ai.src="images/about.jpg";
   if(CREDIT){var w=$("wm");if(CREDIT_URL){var a=el("a","",CREDIT);a.href=CREDIT_URL;a.target="_blank";a.rel="noopener";w.appendChild(a)}else w.textContent=CREDIT}})();
 </script>
