@@ -4,10 +4,14 @@
 <meta charset="utf-8">
 <title>Hazel admin</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="manifest" href="admin.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="theme-color" content="#6b1d2f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hazel">
+<link rel="manifest" href="admin.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="theme-color" content="#6b1d2f">
+<script>(function(){var d=document.documentElement,m="auto";try{m=localStorage.getItem("hz_theme")||"auto"}catch(e){}var q=matchMedia("(prefers-color-scheme:dark)");
+function ap(){var dk=m==="dark"||(m==="auto"&&q.matches);d.setAttribute("data-theme",dk?"dark":"light");var t=document.querySelector('meta[name="theme-color"]');if(t)t.content=dk?"#150f11":"#6b1d2f"}
+window.hzTheme=function(x){m=x;try{localStorage.setItem("hz_theme",x)}catch(e){}ap()};window.hzMode=function(){return m};ap();
+if(q.addEventListener)q.addEventListener("change",function(){if(m==="auto")ap()})})();</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hazel">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn o" id="out" hidden>Sign out</button></header>
@@ -136,20 +140,22 @@ function hoursCard(c){var card=el("div","card");card.appendChild(el("h2","","Wor
   card.appendChild(sv);card.appendChild(msg);
   card.appendChild(el("p","cap","Existing bookings keep their times. A gap between times, such as lunch, means two-session bookings can’t run across it."));c.appendChild(card)}
 
-var DEF_ABOUT="Hi, I’m Hazel Jordan, a nail artist in Lilongwe. I’m all about long-lasting nails and great customer service. Show me a photo or tell me your idea and we’ll make it happen. Bookings and walk-ins are welcome.",DEF_FIND="Tuesday to Saturday\nSundays and other days by arrangement.\nBookings and walk-ins welcome.\nLilongwe, Area 47/5 (Zodiac)",DEF_FAQ=[{q:"How does booking work?",a:"You pick a service, a day and a time, then send me your request. I’ll confirm it, and you can check the status any time on your private booking link. No account needed."},{q:"Can I show you a design?",a:"Yes please! Tap any photo in my gallery and choose Book this design, or add your own photos in the booking form."},{q:"Can I bring a friend?",a:"Of course. Add a second session for back-to-back slots, or book separately."},{q:"Can I change or cancel my booking?",a:"Yes, from your private link, up to 24 hours before. After that, message me on WhatsApp and I’ll see what I can do."},{q:"Do you take walk-ins?",a:"Yes, when I have space. Booking guarantees your time, so I’d recommend it."},{q:"Running late?",a:"Please message me on WhatsApp as soon as you can so I can plan around it."},{q:"Do you remove old sets?",a:"Yes. Choose a soak off when you book."}];
+var DEF_ABOUT="Hi, I’m Hazel Jordan, a nail artist in Lilongwe. I’m all about long-lasting nails and great customer service. Show me a photo or tell me your idea and we’ll make it happen. Bookings and walk-ins are welcome.",DEF_FIND="Tuesday to Saturday\nSundays and other days by arrangement.\nBookings and walk-ins welcome.",DEF_ADDR="Lilongwe, Area 47/5 (Zodiac)",DEF_FAQ=[{q:"How does booking work?",a:"You pick a service, a day and a time, then send me your request. I’ll confirm it, and you can check the status any time on your private booking link. No account needed."},{q:"Can I show you a design?",a:"Yes please! Tap any photo in my gallery and choose Book this design, or add your own photos in the booking form."},{q:"Can I bring a friend?",a:"Of course. Add a second session for back-to-back slots, or book separately."},{q:"Can I change or cancel my booking?",a:"Yes, from your private link, up to 24 hours before. After that, message me on WhatsApp and I’ll see what I can do."},{q:"Do you take walk-ins?",a:"Yes, when I have space. Booking guarantees your time, so I’d recommend it."},{q:"Running late?",a:"Please message me on WhatsApp as soon as you can so I can plan around it."},{q:"Do you remove old sets?",a:"Yes. Choose a soak off when you book."}];
 function textCard(c){var card=el("div","card"),box=el("div",""),ps=el("p","cap");card.appendChild(el("h2","","Page text"));card.appendChild(box);c.appendChild(card);
   api("/rest/v1/site_content?select=key,value").then(function(rows){var V={};rows.forEach(function(r){V[r.key]=r.value});paint(V)}).catch(function(){box.textContent="Couldn’t load the page text."});
   function paint(V){box.innerHTML="";
     var faq=null;try{faq=JSON.parse(V.faq)}catch(e){}if(!faq||!faq.length)faq=DEF_FAQ.map(function(x){return{q:x.q,a:x.a}});
     box.appendChild(el("label","","About me"));var ab=el("textarea");ab.rows=5;ab.maxLength=1500;ab.value=V.about_text||DEF_ABOUT;box.appendChild(ab);
-    box.appendChild(el("label","","The “Find me” box (hours, area, walk-ins). Each line stays on its own line."));var fd=el("textarea");fd.rows=4;fd.maxLength=600;fd.value=V.find_text||DEF_FIND;box.appendChild(fd);
+    box.appendChild(el("label","","Hours box. The first line shows in bold, then one line per detail."));var fd=el("textarea");fd.rows=3;fd.maxLength=600;fd.value=V.find_text||DEF_FIND;box.appendChild(fd);
+    box.appendChild(el("label","","Address"));var ad2=el("input");ad2.maxLength=140;ad2.value=V.address_text||DEF_ADDR;box.appendChild(ad2);
+    box.appendChild(el("label","","Google Maps link (optional, for an exact pin)"));var mp=el("input");mp.type="url";mp.maxLength=400;mp.placeholder="https://maps.app.goo.gl/…";mp.value=V.maps_url||"";box.appendChild(mp);
     box.appendChild(el("h3","","Questions and answers"));var fl=el("div","");box.appendChild(fl);
     function pf(){fl.innerHTML="";faq.forEach(function(x,i){var r=el("div","card");r.style.background="var(--bg)";var qi=el("input");qi.value=x.q;qi.maxLength=140;qi.placeholder="Question";qi.oninput=function(){x.q=qi.value};
       var ai=el("textarea");ai.rows=3;ai.maxLength=600;ai.value=x.a;ai.placeholder="Answer";ai.oninput=function(){x.a=ai.value};
       var rm=el("button","btn o","Remove");rm.type="button";rm.onclick=function(){faq.splice(i,1);pf()};r.appendChild(qi);r.appendChild(ai);r.appendChild(rm);fl.appendChild(r)})}
     pf();var ad=el("button","btn o","Add a question");ad.type="button";ad.onclick=function(){faq.push({q:"",a:""});pf()};box.appendChild(ad);
     var sv=el("button","btn","Save page text");sv.style.marginTop="14px";sv.style.display="block";sv.onclick=function(){var f=faq.filter(function(x){return x.q.trim()&&x.a.trim()});
-      api("/rest/v1/site_content?on_conflict=key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{key:"about_text",value:ab.value.trim()},{key:"find_text",value:fd.value.trim()},{key:"faq",value:JSON.stringify(f)}])}).then(function(){ps.textContent="Saved. It shows on the site straight away."}).catch(function(){ps.textContent="Couldn’t save. Please try again."})};
+      api("/rest/v1/site_content?on_conflict=key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{key:"about_text",value:ab.value.trim()},{key:"find_text",value:fd.value.trim()},{key:"address_text",value:ad2.value.trim()},{key:"maps_url",value:mp.value.trim()},{key:"faq",value:JSON.stringify(f)}])}).then(function(){ps.textContent="Saved. It shows on the site straight away."}).catch(function(){ps.textContent="Couldn’t save. Please try again."})};
     box.appendChild(sv);box.appendChild(ps)}}
 
 function photosCard(c){var card=el("div","card"),box=el("div",""),ps=el("p","cap"),PHOTOS=[];card.appendChild(el("h2","","Photos"));card.appendChild(box);card.appendChild(ps);c.appendChild(card);
@@ -189,7 +195,11 @@ function availabilityCard(c,today){var card=el("div","card");card.appendChild(el
       b.onclick=function(){if(h&&h.booking_id)return;act(rpc(h?"admin_unblock":"admin_block",{p_day:iso(d),p_slot:i}))};r.appendChild(b)});
     wk.appendChild(r)})(n);card.appendChild(wk);
   card.appendChild(el("p","cap","Tap a free time to block it (lunch, a day off). Tap a blocked time to open it again. Blocked times disappear for clients."));c.appendChild(card)}
-function accountCard(c){var nc=el("div","card"),ios=/iphone|ipad/i.test(navigator.userAgent),sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+function appearanceCard(c){var card=el("div","card"),row=el("div","chips");card.appendChild(el("h2","","Appearance"));
+  [["auto","Auto"],["light","Light"],["dark","Dark"]].forEach(function(o){var b=el("button","chip",o[1]);b.type="button";b.setAttribute("aria-pressed",hzMode()===o[0]);
+    b.onclick=function(){hzTheme(o[0]);Array.prototype.forEach.call(row.children,function(k){k.setAttribute("aria-pressed",k===b)})};row.appendChild(b)});
+  card.appendChild(row);card.appendChild(el("p","cap","Auto follows your phone or computer setting."));c.appendChild(card)}
+function accountCard(c){appearanceCard(c);var nc=el("div","card"),ios=/iphone|ipad/i.test(navigator.userAgent),sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
   nc.innerHTML='<h2>Notifications</h2><p class="cap" id="nm0"></p><button class="btn" id="ng">Turn on alerts on this device</button><p class="cap" id="nm"></p>';c.appendChild(nc);
   $("nm0").textContent=ios&&!sa?"On iPhone: tap Share in Safari, choose Add to Home Screen, then open Hazel from your Home Screen and come back here.":"Get an alert on this device when a client books, asks for a change, or cancels.";
   $("ng").onclick=enablePush;

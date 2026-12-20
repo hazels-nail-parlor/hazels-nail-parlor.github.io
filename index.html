@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:title" content="Nailed by Hazel: Book your nails"><meta property="og:description" content="Gel, acrylics, pedicures and lashes. Pick a time and request your slot."><meta property="og:image" content="https://hazels-nail-parlor.github.io/images/hero.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn" data-go="book">Book now</button></header>
@@ -39,10 +39,7 @@
     <section><h2>Already booked?</h2><div class="card"><button class="btn o" id="fb">Find my booking</button><div id="fbp" hidden style="margin-top:12px"><label for="fr">Reference code</label><input id="fr" placeholder="NB-4K7Q"><label for="fp">Phone number</label><input id="fp" type="tel"><button class="btn" id="fgo">Find</button><p class="err" id="fe"></p></div></div></section>
     <section id="about"><h2>About Hazel</h2><div class="about"><img id="aboutImg" alt="Hazel" hidden><p>Hi, I’m Hazel Jordan, a nail artist in Lilongwe. I’m all about long-lasting nails and great customer service. Show me a photo or tell me your idea and we’ll make it happen. Bookings and walk-ins are welcome.</p></div></section>
     <section><h2>Good to know</h2><div id="faqList"><details><summary>How does booking work?</summary><p>You pick a service, a day and a time, then send me your request. I’ll confirm it, and you can check the status any time on your private booking link. No account needed.</p></details><details><summary>Can I show you a design?</summary><p>Yes please! Tap any photo in my gallery and choose Book this design, or add your own photos in the booking form.</p></details><details><summary>Can I bring a friend?</summary><p>Of course. Add a second session for back-to-back slots, or book separately.</p></details><details><summary>Can I change or cancel my booking?</summary><p>Yes, from your private link, up to 24 hours before. After that, message me on WhatsApp and I’ll see what I can do.</p></details><details><summary>Do you take walk-ins?</summary><p>Yes, when I have space. Booking guarantees your time, so I’d recommend it.</p></details><details><summary>Running late?</summary><p>Please message me on WhatsApp as soon as you can so I can plan around it.</p></details><details><summary>Do you remove old sets?</summary><p>Yes. Choose a soak off when you book.</p></details></div></section>
-    <section><h2>Find us</h2><div class="card"><div id="findText" style="white-space:pre-line">Tuesday to Saturday
-Sundays and other days by arrangement.
-Bookings and walk-ins welcome.
-Lilongwe, Area 47/5 (Zodiac)</div><div class="row"><a class="btn o" id="wa" href="#" style="text-decoration:none;display:inline-flex;align-items:center">WhatsApp</a><a class="btn o" id="ig" href="#" style="text-decoration:none;display:inline-flex;align-items:center">Instagram</a><a class="btn o" id="tt" href="#" hidden style="text-decoration:none;display:inline-flex;align-items:center">TikTok</a></div></div></section>
+    <section><h2>Find us</h2><div class="card"><div id="findText"><b>Tuesday to Saturday</b><div>Sundays and other days by arrangement.</div><div>Bookings and walk-ins welcome.</div></div><p class="addr"><span id="addrText">Lilongwe, Area 47/5 (Zodiac)</span><a class="btn o sm" id="mapsLink" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Lilongwe%2C%20Area%2047%2F5%20Zodiac" style="text-decoration:none;display:inline-flex;align-items:center">Open in Maps</a></p><div class="row"><a class="btn o" id="wa" href="#" style="text-decoration:none;display:inline-flex;align-items:center">WhatsApp</a><a class="btn o" id="ig" href="#" style="text-decoration:none;display:inline-flex;align-items:center">Instagram</a><a class="btn o" id="tt" href="#" hidden style="text-decoration:none;display:inline-flex;align-items:center">TikTok</a></div></div></section>
   </div>
 </div>
 
@@ -200,10 +197,13 @@ function pageGallery(srcs){var box=$("gal");box.innerHTML="";var old=$("galMore"
   bt.onclick=function(){if(shown>=srcs.length){shown=step();apply(false,0);box.scrollIntoView({behavior:"smooth",block:"start"});return}
     var from=shown;shown=Math.min(shown+step(),srcs.length);apply(true,from)};
   var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){var n=cols();shown=Math.min(srcs.length,Math.max(n*2,Math.ceil(shown/n)*n));apply(false,0)},150)})}
+var ADDR="",MAPS="";
+function setMaps(){var a=ADDR||$("addrText").textContent;$("addrText").textContent=a;$("mapsLink").href=MAPS||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(a))}
+function renderFind(t){var b=$("findText");b.innerHTML="";t.split("\n").forEach(function(l,k){if(!l.trim())return;b.appendChild(k===0?el("b","",l):el("div","",l))})}
 /* ---- page text managed from the dashboard ---- */
 fetch(CFG.SB_URL+"/rest/v1/site_content?select=key,value",{headers:{apikey:CFG.SB_KEY}}).then(function(r){return r.ok?r.json():[]}).then(function(rows){rows.forEach(function(x){if(!x.value)return;
   if(x.key==="about_text")document.querySelector(".about p").textContent=x.value;
-  else if(x.key==="find_text")$("findText").textContent=x.value;
+  else if(x.key==="find_text")renderFind(x.value);else if(x.key==="address_text"){ADDR=x.value;setMaps()}else if(x.key==="maps_url"){MAPS=x.value;setMaps()}
   else if(x.key==="faq"){try{var f=JSON.parse(x.value);if(f.length){var l=$("faqList");l.innerHTML="";f.forEach(function(q){var d=el("details");d.appendChild(el("summary","",q.q));d.appendChild(el("p","",q.a));l.appendChild(d)})}}catch(e){}}})}).catch(function(){});
 
 /* ---- service tiles: tap to start booking that service ---- */
