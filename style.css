@@ -163,3 +163,12 @@ html[data-theme="dark"] .av{background:color-mix(in srgb,var(--wine) 24%,var(--c
 .chips2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.chips2 span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px}
 .sig{font:italic 600 28px "Cormorant Garamond",serif;color:var(--wine)}
 @media (min-width:700px){.aboutcard{grid-template-columns:250px 1fr;align-items:center;gap:36px;padding:34px}}
+.festbar{position:relative;z-index:30;display:flex;align-items:center;justify-content:center;padding:10px 44px;font:600 13px "DM Sans",sans-serif;letter-spacing:.02em;text-align:center;background:#234b35;color:#f6ead2;animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.festbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;pointer-events:none;background:radial-gradient(circle at 10px 5px,var(--l1,#d94b4b) 3px,transparent 3.6px) 0 0/48px 12px repeat-x,radial-gradient(circle at 24px 5px,var(--l2,#e2c27e) 3px,transparent 3.6px) 0 0/48px 12px repeat-x,radial-gradient(circle at 38px 5px,var(--l3,#4ea36b) 3px,transparent 3.6px) 0 0/48px 12px repeat-x;animation:twk 2.8s ease-in-out infinite alternate}
+.fx{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:inherit;font-size:22px;line-height:1;cursor:pointer;opacity:.8;min-width:36px;min-height:36px}
+@keyframes twk{from{opacity:.5}to{opacity:1}}
+html[data-fest="newyear"] .festbar{background:#15110c;color:#f1d9a4;--l1:#e2c27e;--l2:#f6ead2;--l3:#b8914a}
+html[data-fest="valentine"] .festbar{background:#f3d3dc;color:#6b1d2f;--l1:#e07a96;--l2:#f6b4c6;--l3:#b8465f}
+html[data-fest] .hero .w{z-index:1}
+html[data-fest] .hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.55;background-image:radial-gradient(circle,rgba(255,236,190,.95) 1px,transparent 1.6px),radial-gradient(circle,rgba(255,236,190,.75) 1px,transparent 1.6px);background-size:96px 96px,150px 150px;background-position:0 0,48px 70px;animation:twk 3.6s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.festbar,.festbar::after,html[data-fest] .hero::after{animation:none}}

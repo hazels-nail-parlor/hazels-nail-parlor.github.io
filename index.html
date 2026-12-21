@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:title" content="Nailed by Hazel: Book your nails"><meta property="og:description" content="Gel, acrylics, pedicures and lashes. Pick a time and request your slot."><meta property="og:image" content="https://hazels-nail-parlor.github.io/images/hero.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn" data-go="book">Book now</button></header>
@@ -19,7 +19,7 @@
     <section><h2>Services</h2><div class="tiles"><div class="tile" style="--img:url(images/gel.jpg)"><span>Gel</span></div><div class="tile" style="--img:url(images/acrylic.jpg)"><span>Acrylic</span></div><div class="tile" style="--img:url(images/pedicure.jpg)"><span>Pedicure</span></div><div class="tile" style="--img:url(images/lashes.jpg)"><span>Lashes</span></div></div></section>
     <section><h2>How it works</h2><div class="how"><div class="card"><b>1. Choose</b><br>Pick your service, a day and a free time.</div><div class="card"><b>2. Request</b><br>Send it with your name and number. No sign-up.</div><div class="card"><b>3. Confirmed</b><br>Hazel confirms, and your private link shows the status.</div></div></section>
     <section><h2>Gallery</h2><div class="tiles g3" id="gal"></div></section>
-    <section><h2>Reviews</h2><div class="revs"><div class="rev">“Sample review goes here. Her real client reviews will replace this.”<b>Client name</b></div><div class="rev">“Another happy client.”<b>Client name</b></div></div></section>
+    <section id="reviews" hidden><h2>Reviews</h2><div class="revs" id="revs"></div></section>
     <section id="book"><h2>Book</h2>
       <div class="step" data-s="1"><label>Service</label><div class="chips" id="svc"></div>
       <div class="chips"><button class="chip" id="two" aria-pressed="false">+ Add a second session</button></div>
@@ -51,6 +51,7 @@
 
 <script src="config.js?v=7"></script>
 <script src="api.js?v=7"></script>
+<script src="festive.js?v=1"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
 var SV=["Gel","Acrylic","Pedicure","Lashes"], SLOTS=["10:00","12:00","14:00","16:00"], WORK=[2,3,4,5,6];
@@ -200,10 +201,19 @@ function pageGallery(srcs){var box=$("gal");box.innerHTML="";var old=$("galMore"
 var ADDR="",MAPS="";
 function setMaps(){var a=ADDR||$("addrText").textContent;$("addrText").textContent=a;$("mapsLink").href=MAPS||(ADDR?("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(ADDR)):"https://maps.app.goo.gl/tBKf5Esa4Y8KjsbEA")}
 function renderFind(t){var b=$("findText");b.innerHTML="";t.split("\n").forEach(function(l,k){if(!l.trim())return;b.appendChild(k===0?el("b","",l):el("div","",l))})}
+function jp(s){try{var v=JSON.parse(s);return Array.isArray(v)?v:[]}catch(e){return[]}}
+function applyFestive(raw){var set=null;try{set=raw?JSON.parse(raw):null}catch(e){}
+  var p=window.FEST?FEST.active(set,new Date()):null,old=document.querySelector(".festbar"),h=document.documentElement;if(old)old.remove();h.removeAttribute("data-fest");if(!p)return;
+  try{if(sessionStorage.getItem("fest_x")===p.key)return}catch(e){}
+  h.setAttribute("data-fest",p.key);var b=el("div","festbar");b.appendChild(el("span","",p.greet));var x=el("button","fx","×");x.type="button";x.setAttribute("aria-label","Close");
+  x.onclick=function(){b.remove();h.removeAttribute("data-fest");try{sessionStorage.setItem("fest_x",p.key)}catch(e){}};b.appendChild(x);document.body.insertBefore(b,document.body.firstChild)}
 /* ---- page text managed from the dashboard ---- */
-fetch(CFG.SB_URL+"/rest/v1/site_content?select=key,value",{headers:{apikey:CFG.SB_KEY}}).then(function(r){return r.ok?r.json():[]}).then(function(rows){rows.forEach(function(x){if(!x.value)return;
+fetch(CFG.SB_URL+"/rest/v1/site_content?select=key,value",{headers:{apikey:CFG.SB_KEY}}).then(function(r){return r.ok?r.json():[]}).then(function(rows){applyFestive((rows.filter(function(r){return r.key==="festive"})[0]||{}).value);rows.forEach(function(x){if(!x.value)return;
   if(x.key==="about_text")document.querySelector(".at p").textContent=x.value;
   else if(x.key==="find_text")renderFind(x.value);else if(x.key==="address_text"){ADDR=x.value;setMaps()}else if(x.key==="maps_url"){MAPS=x.value;setMaps()}
+  else if(x.key==="about_chips"){var ch=jp(x.value),bx=document.querySelector(".chips2");if(ch.length){bx.innerHTML="";ch.forEach(function(t){if(t)bx.appendChild(el("span","",t))})}}
+  else if(x.key==="how_steps"){var hw=jp(x.value);Array.prototype.forEach.call(document.querySelectorAll(".how .card"),function(cd,k){if(hw[k]){cd.innerHTML="";cd.appendChild(el("b","",hw[k].t));cd.appendChild(el("br"));cd.appendChild(document.createTextNode(hw[k].d))}})}
+  else if(x.key==="reviews"){var rv=jp(x.value);if(rv.length){var rs=$("revs");rs.innerHTML="";rv.forEach(function(r){var d=el("div","rev");d.appendChild(document.createTextNode("“"+r.q+"”"));d.appendChild(el("b","",r.n||""));rs.appendChild(d)});$("reviews").hidden=false}}
   else if(x.key==="faq"){try{var f=JSON.parse(x.value);if(f.length){var l=$("faqList");l.innerHTML="";f.forEach(function(q){var d=el("details");d.appendChild(el("summary","",q.q));d.appendChild(el("p","",q.a));l.appendChild(d)})}}catch(e){}}})}).catch(function(){});
 
 /* ---- service tiles: tap to start booking that service ---- */

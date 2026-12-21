@@ -13,12 +13,13 @@ window.hzAccent=function(x){if(x!==undefined){ac=x;try{localStorage.setItem("hz_
 if(q.addEventListener)q.addEventListener("change",function(){if(m==="auto")ap()})})();</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hazel">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn o" id="out" hidden>Sign out</button></header>
 <main><div class="w" style="padding-top:8px"><div id="toast" class="note" hidden></div><div id="app"></div></div></main>
 <script src="config.js?v=7"></script>
+<script src="festive.js?v=1"></script>
 <script>
 var $=function(i){return document.getElementById(i)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -142,23 +143,59 @@ function hoursCard(c){var card=el("div","card");card.appendChild(el("h2","","Wor
   card.appendChild(sv);card.appendChild(msg);
   card.appendChild(el("p","cap","Existing bookings keep their times. A gap between times, such as lunch, means two-session bookings can’t run across it."));c.appendChild(card)}
 
-var DEF_ABOUT="Hi, I’m Hazel Jordan, a nail artist in Lilongwe. I’m all about long-lasting nails and great customer service. Show me a photo or tell me your idea and we’ll make it happen. Bookings and walk-ins are welcome.",DEF_FIND="Tuesday to Saturday\nSundays and other days by arrangement.\nBookings and walk-ins welcome.",DEF_ADDR="Lilongwe, Area 47/5 (Zodiac)",DEF_MAPS="https://maps.app.goo.gl/tBKf5Esa4Y8KjsbEA",DEF_FAQ=[{q:"How does booking work?",a:"You pick a service, a day and a time, then send me your request. I’ll confirm it, and you can check the status any time on your private booking link. No account needed."},{q:"Can I show you a design?",a:"Yes please! Tap any photo in my gallery and choose Book this design, or add your own photos in the booking form."},{q:"Can I bring a friend?",a:"Of course. Add a second session for back-to-back slots, or book separately."},{q:"Can I change or cancel my booking?",a:"Yes, from your private link, up to 24 hours before. After that, message me on WhatsApp and I’ll see what I can do."},{q:"Do you take walk-ins?",a:"Yes, when I have space. Booking guarantees your time, so I’d recommend it."},{q:"Running late?",a:"Please message me on WhatsApp as soon as you can so I can plan around it."},{q:"Do you remove old sets?",a:"Yes. Choose a soak off when you book."}];
+function grow(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"}
+function autoTA(t){t.style.overflow="hidden";t.style.resize="none";t.addEventListener("input",function(){grow(t)});setTimeout(function(){grow(t)},0)}
+function jparse(s,d){try{var v=JSON.parse(s);return Array.isArray(v)?v:d}catch(e){return d}}
+function loadContent(box,cb){api("/rest/v1/site_content?select=key,value").then(function(rows){var V={};rows.forEach(function(r){V[r.key]=r.value});cb(V)}).catch(function(){box.textContent="Couldn’t load. Please try again."})}
+function saveContent(pairs,ps){ps.textContent="Saving…";return api("/rest/v1/site_content?on_conflict=key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(pairs)}).then(function(){ps.textContent="Saved. It shows on the site straight away."}).catch(function(){ps.textContent="Couldn’t save. Please try again."})}
+var DEF_ABOUT="Hi, I’m Hazel Jordan, a nail artist in Lilongwe. I’m all about long-lasting nails and great customer service. Show me a photo or tell me your idea and we’ll make it happen. Bookings and walk-ins are welcome.",
+DEF_FIND="Tuesday to Saturday\nSundays and other days by arrangement.\nBookings and walk-ins welcome.",DEF_ADDR="Lilongwe, Area 47/5 (Zodiac)",DEF_MAPS="https://maps.app.goo.gl/tBKf5Esa4Y8KjsbEA",
+DEF_CHIPS=["Long-lasting nails","Great customer service","Walk-ins welcome"],
+DEF_HOW=[{t:"1. Choose",d:"Pick your service, a day and a free time."},{t:"2. Request",d:"Send it with your name and number. No sign-up."},{t:"3. Confirmed",d:"Hazel confirms, and your private link shows the status."}],
+DEF_FAQ=[{q:"How does booking work?",a:"You pick a service, a day and a time, then send me your request. I’ll confirm it, and you can check the status any time on your private booking link. No account needed."},{q:"Can I show you a design?",a:"Yes please! Tap any photo in my gallery and choose Book this design, or add your own photos in the booking form."},{q:"Can I bring a friend?",a:"Of course. Add a second session for back-to-back slots, or book separately."},{q:"Can I change or cancel my booking?",a:"Yes, from your private link, up to 24 hours before. After that, message me on WhatsApp and I’ll see what I can do."},{q:"Do you take walk-ins?",a:"Yes, when I have space. Booking guarantees your time, so I’d recommend it."},{q:"Running late?",a:"Please message me on WhatsApp as soon as you can so I can plan around it."},{q:"Do you remove old sets?",a:"Yes. Choose a soak off when you book."}];
+
 function textCard(c){var card=el("div","card"),box=el("div",""),ps=el("p","cap");card.appendChild(el("h2","","Page text"));card.appendChild(box);c.appendChild(card);
-  api("/rest/v1/site_content?select=key,value").then(function(rows){var V={};rows.forEach(function(r){V[r.key]=r.value});paint(V)}).catch(function(){box.textContent="Couldn’t load the page text."});
-  function paint(V){box.innerHTML="";
-    var faq=null;try{faq=JSON.parse(V.faq)}catch(e){}if(!faq||!faq.length)faq=DEF_FAQ.map(function(x){return{q:x.q,a:x.a}});
-    box.appendChild(el("label","","About me"));var ab=el("textarea");ab.rows=5;ab.maxLength=1500;ab.value=V.about_text||DEF_ABOUT;box.appendChild(ab);
-    box.appendChild(el("label","","Hours box. The first line shows in bold, then one line per detail."));var fd=el("textarea");fd.rows=3;fd.maxLength=600;fd.value=V.find_text||DEF_FIND;box.appendChild(fd);
+  loadContent(box,function(V){box.innerHTML="";
+    box.appendChild(el("label","","About me"));var ab=el("textarea");ab.maxLength=1500;ab.value=V.about_text||DEF_ABOUT;box.appendChild(ab);autoTA(ab);
+    box.appendChild(el("label","","Hours box. The first line shows in bold, then one line per detail."));var fd=el("textarea");fd.maxLength=600;fd.value=V.find_text||DEF_FIND;box.appendChild(fd);autoTA(fd);
     box.appendChild(el("label","","Address"));var ad2=el("input");ad2.maxLength=140;ad2.value=V.address_text||DEF_ADDR;box.appendChild(ad2);
     box.appendChild(el("label","","Google Maps link (optional, for an exact pin)"));var mp=el("input");mp.type="url";mp.maxLength=400;mp.placeholder="https://maps.app.goo.gl/…";mp.value=V.maps_url||DEF_MAPS;box.appendChild(mp);
-    box.appendChild(el("h3","","Questions and answers"));var fl=el("div","");box.appendChild(fl);
-    function pf(){fl.innerHTML="";faq.forEach(function(x,i){var r=el("div","card");r.style.background="var(--bg)";var qi=el("input");qi.value=x.q;qi.maxLength=140;qi.placeholder="Question";qi.oninput=function(){x.q=qi.value};
-      var ai=el("textarea");ai.rows=3;ai.maxLength=600;ai.value=x.a;ai.placeholder="Answer";ai.oninput=function(){x.a=ai.value};
-      var rm=el("button","btn o","Remove");rm.type="button";rm.onclick=function(){faq.splice(i,1);pf()};r.appendChild(qi);r.appendChild(ai);r.appendChild(rm);fl.appendChild(r)})}
-    pf();var ad=el("button","btn o","Add a question");ad.type="button";ad.onclick=function(){faq.push({q:"",a:""});pf()};box.appendChild(ad);
-    var sv=el("button","btn","Save page text");sv.style.marginTop="14px";sv.style.display="block";sv.onclick=function(){var f=faq.filter(function(x){return x.q.trim()&&x.a.trim()});
-      api("/rest/v1/site_content?on_conflict=key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{key:"about_text",value:ab.value.trim()},{key:"find_text",value:fd.value.trim()},{key:"address_text",value:ad2.value.trim()},{key:"maps_url",value:mp.value.trim()},{key:"faq",value:JSON.stringify(f)}])}).then(function(){ps.textContent="Saved. It shows on the site straight away."}).catch(function(){ps.textContent="Couldn’t save. Please try again."})};
-    box.appendChild(sv);box.appendChild(ps)}}
+    var sv=el("button","btn","Save page text");sv.onclick=function(){saveContent([{key:"about_text",value:ab.value.trim()},{key:"find_text",value:fd.value.trim()},{key:"address_text",value:ad2.value.trim()},{key:"maps_url",value:mp.value.trim()}],ps)};
+    box.appendChild(sv);box.appendChild(ps)})}
+
+function cardsCard(c){var card=el("div","card"),box=el("div",""),ps=el("p","cap");card.appendChild(el("h2","","Cards and FAQ"));card.appendChild(box);c.appendChild(card);
+  loadContent(box,function(V){box.innerHTML="";
+    var chips=jparse(V.about_chips,null)||DEF_CHIPS.slice(),how=jparse(V.how_steps,null)||DEF_HOW.map(function(x){return{t:x.t,d:x.d}}),revs=jparse(V.reviews,[]),faq=jparse(V.faq,null)||DEF_FAQ.map(function(x){return{q:x.q,a:x.a}});
+    function sec(t,h){box.appendChild(el("h3","",t));if(h)box.appendChild(el("p","cap",h))}
+    function addBtn(label,fn){var b=el("button","btn o",label);b.type="button";b.onclick=fn;box.appendChild(b)}
+    function rm(fn){var b=el("button","btn o","Remove");b.type="button";b.onclick=fn;return b}
+    sec("Tags under About","Short phrases, up to 6.");var tl=el("div","");box.appendChild(tl);
+    function pt(){tl.innerHTML="";chips.forEach(function(v,i){var r=el("div","hrow"),inp=el("input");inp.value=v;inp.maxLength=40;inp.style.flex="1";inp.oninput=function(){chips[i]=inp.value};r.appendChild(inp);r.appendChild(rm(function(){chips.splice(i,1);pt()}));tl.appendChild(r)})}pt();
+    addBtn("Add a tag",function(){if(chips.length<6){chips.push("");pt()}});
+    sec("How it works","The three small cards above the gallery.");
+    how.forEach(function(h){var r=el("div","card");r.style.background="var(--bg)";var ti=el("input");ti.maxLength=40;ti.value=h.t;ti.oninput=function(){h.t=ti.value};var di=el("textarea");di.maxLength=200;di.value=h.d;di.oninput=function(){h.d=di.value};r.appendChild(ti);r.appendChild(di);box.appendChild(r);autoTA(di)});
+    sec("Reviews","Shown on the site only once you add one.");var rl=el("div","");box.appendChild(rl);
+    function pr(){rl.innerHTML="";revs.forEach(function(v,i){var r=el("div","card");r.style.background="var(--bg)";var q=el("textarea");q.maxLength=400;q.placeholder="What the client said";q.value=v.q||"";q.oninput=function(){v.q=q.value};var n=el("input");n.maxLength=60;n.placeholder="Client name";n.value=v.n||"";n.oninput=function(){v.n=n.value};r.appendChild(q);r.appendChild(n);r.appendChild(rm(function(){revs.splice(i,1);pr()}));rl.appendChild(r);autoTA(q)})}pr();
+    addBtn("Add a review",function(){if(revs.length<12){revs.push({q:"",n:""});pr()}});
+    sec("Questions and answers");var fl=el("div","");box.appendChild(fl);
+    function pf(){fl.innerHTML="";faq.forEach(function(x,i){var r=el("div","card");r.style.background="var(--bg)";var qi=el("input");qi.value=x.q;qi.maxLength=140;qi.placeholder="Question";qi.oninput=function(){x.q=qi.value};var ai=el("textarea");ai.maxLength=600;ai.value=x.a;ai.placeholder="Answer";ai.oninput=function(){x.a=ai.value};r.appendChild(qi);r.appendChild(ai);r.appendChild(rm(function(){faq.splice(i,1);pf()}));fl.appendChild(r);autoTA(ai)})}pf();
+    addBtn("Add a question",function(){faq.push({q:"",a:""});pf()});
+    var sv=el("button","btn","Save cards and FAQ");sv.style.cssText="display:block;margin-top:16px";
+    sv.onclick=function(){saveContent([{key:"about_chips",value:JSON.stringify(chips.filter(function(t){return t.trim()}).map(function(t){return t.trim()}))},{key:"how_steps",value:JSON.stringify(how)},{key:"reviews",value:JSON.stringify(revs.filter(function(r){return(r.q||"").trim()}).map(function(r){return{q:r.q.trim(),n:(r.n||"").trim()}}))},{key:"faq",value:JSON.stringify(faq.filter(function(x){return x.q.trim()&&x.a.trim()}))}],ps)};
+    box.appendChild(sv);box.appendChild(ps)})}
+
+function festiveCard(c){var card=el("div","card"),box=el("div",""),ps=el("p","cap");card.appendChild(el("h2","","Festive theme"));card.appendChild(box);c.appendChild(card);
+  function fd(s){var p=s.split("-");return +p[1]+" "+MN[+p[0]-1]}
+  api("/rest/v1/site_content?select=key,value&key=eq.festive").then(function(rows){var s=null;try{s=JSON.parse(rows[0].value)}catch(e){}paint(s||{mode:"auto"})}).catch(function(){paint({mode:"auto"})});
+  function paint(set){box.innerHTML="";var st=el("p","note"),sel=el("div","chips");
+    function status(){var p=FEST.active(set,new Date());st.textContent=p?"Showing now: "+p.name+" theme.":"No festive theme is showing today."}
+    function cur(){return set.mode==="force"?"pack:"+set.pack:set.mode}
+    [["auto","Auto by date"],["off","Off"]].concat(FEST.packs.map(function(p){return["pack:"+p.key,"Always: "+p.name]})).forEach(function(o){var b=el("button","chip",o[1]);b.type="button";b.setAttribute("aria-pressed",cur()===o[0]);
+      b.onclick=function(){set=o[0].indexOf("pack:")===0?{mode:"force",pack:o[0].slice(5)}:{mode:o[0]};Array.prototype.forEach.call(sel.children,function(k){k.setAttribute("aria-pressed",k===b)});status()};sel.appendChild(b)});
+    box.appendChild(st);box.appendChild(sel);status();
+    var lst=el("div","");lst.style.margin="14px 0";FEST.packs.forEach(function(p){var r=el("div","kv");r.appendChild(el("span","",p.name));r.appendChild(el("b","",fd(p.from)+" – "+fd(p.to)));lst.appendChild(r)});box.appendChild(lst);
+    box.appendChild(el("p","cap","Auto switches a theme on during its dates and off afterwards. A visitor can close the greeting bar. Choose Off to hide all festive looks."));
+    var sv=el("button","btn","Save");sv.onclick=function(){saveContent([{key:"festive",value:JSON.stringify(set)}],ps)};box.appendChild(sv);box.appendChild(ps)}}
 
 function photosCard(c){var card=el("div","card"),box=el("div",""),ps=el("p","cap"),PHOTOS=[];card.appendChild(el("h2","","Photos"));card.appendChild(box);card.appendChild(ps);c.appendChild(card);
   var base=CFG.SB_URL+"/storage/v1/object/public/site/";
@@ -222,9 +259,9 @@ function enablePush(){var m=$("nm");m.textContent="";
   .then(function(){m.textContent="Alerts are on for this device."})
   .catch(function(e){m.textContent=e.message==="denied"?"Alerts were blocked. Allow notifications for this site in your phone settings, then try again.":"Couldn’t turn on alerts. Please try again."})}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
-var SEC="Availability",SECS=[["Availability",availabilityCard],["Hours",hoursCard],["Page text",textCard],["Photos",photosCard],["Account",accountCard]];
+var SEC="Availability",SECS=[["Availability",availabilityCard],["Hours",hoursCard],["Page text",textCard],["Cards & FAQ",cardsCard],["Photos",photosCard],["Festive",festiveCard],["Account",accountCard]];
 var MSEC=null,CHEV='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
-SDESC={"Availability":"Block time off for lunch or a day away","Hours":"Start times and working days","Page text":"About me, the FAQ and the Find me box","Photos":"Banner, services, gallery and About photo","Account":"Appearance, backup, alerts and your password"};
+SDESC={"Availability":"Block time off for lunch or a day away","Hours":"Start times and working days","Page text":"About me, the Find me box and address","Cards & FAQ":"About tags, How it works, reviews and questions","Festive":"Seasonal looks for the landing page","Photos":"Banner, services, gallery and About photo","Account":"Appearance, backup, alerts and your password"};
 function mobileSettings(c,today){
   if(!MSEC){SECS.forEach(function(s,i){var r=el("button","srow");r.type="button";var d=el("div","");d.appendChild(el("b","",s[0]));d.appendChild(el("small","",SDESC[s[0]]));r.appendChild(d);var cv=el("span","chev2");cv.innerHTML=CHEV;r.appendChild(cv);r.style.animationDelay=(i*60)+"ms";r.onclick=function(){dir="r";MSEC=s[0];go();window.scrollTo(0,0)};c.appendChild(r)});return}
   var bk=el("button","sback","‹  Settings");bk.type="button";bk.onclick=function(){dir="l";MSEC=null;go();window.scrollTo(0,0)};c.appendChild(bk);
@@ -256,7 +293,7 @@ function clientsView(c){var today=t0(),G=groups();c.appendChild(el("h2","","Clie
     g.bs.slice(0,8).forEach(function(b){var r=el("div","kv");r.appendChild(el("span","",fmt(pd(b.day))+" · "+b.service+(b.service2?" + "+b.service2:"")));r.appendChild(el("b","",b.status));ci.appendChild(r)});
     if(g.bs.length>8)ci.appendChild(el("small","","+ "+(g.bs.length-8)+" older"));
     var lb=el("label","","Private notes (only you can see these)");lb.style.marginTop="12px";ci.appendChild(lb);
-    var ta=el("textarea");ta.rows=3;ta.maxLength=1000;ta.placeholder="Allergies, favourite styles, anything to remember";ta.value=g.notes;ci.appendChild(ta);
+    var ta=el("textarea");ta.rows=3;ta.maxLength=1000;ta.placeholder="Allergies, favourite styles, anything to remember";ta.value=g.notes;ci.appendChild(ta);autoTA(ta);
     var sv=el("button","btn","Save notes"),ms=el("small","");ms.style.marginLeft="10px";
     sv.onclick=function(){api("/rest/v1/clients?on_conflict=phone_key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({phone_key:g.k,notes:ta.value.trim(),updated_at:new Date().toISOString()})}).then(function(){DATA.c[g.k]=ta.value.trim();g.notes=DATA.c[g.k];ms.textContent="Saved."}).catch(function(){ms.textContent="Couldn’t save."})};
     ci.appendChild(sv);ci.appendChild(ms);k.appendChild(cb);c.appendChild(k)});
