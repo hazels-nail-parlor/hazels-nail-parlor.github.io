@@ -13,7 +13,7 @@ window.hzAccent=function(x){if(x!==undefined){ac=x;try{localStorage.setItem("hz_
 if(q.addEventListener)q.addEventListener("change",function(){if(m==="auto")ap()})})();</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hazel">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn o" id="out" hidden>Sign out</button></header>
@@ -24,7 +24,7 @@ var $=function(i){return document.getElementById(i)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 $("logo").innerHTML='<svg viewBox="0 0 34 44" fill="none"><path d="M17 2C10 2 5 12 5 24c0 10 5 18 12 18s12-8 12-18C29 12 24 2 17 2Z" stroke="#6b1d2f" stroke-width="2.5"/><path d="M12 14c.6-3 2.2-5.5 4-6.6" stroke="#b8914a" stroke-width="2.5" stroke-linecap="round"/></svg><span>Hazel admin</span>';
 var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-var SL=["10:00","12:00","14:00","16:00"],WK=[2,3,4,5,6],DATA={b:[],h:[]},FILT="Pending",CLEAN_DAYS=7,cleaned=false,A=null,HIST=30,TAB="Bookings",WOFF=0,anim=true,OPEN={},LAST="",dir="",CUT=24,SEARCH="";
+var SL=["10:00","12:00","14:00","16:00"],WK=[2,3,4,5,6],DATA={b:[],h:[],c:{}},FILT="Pending",CLEAN_DAYS=7,cleaned=false,A=null,HIST=30,TAB="Bookings",WOFF=0,anim=true,OPEN={},LAST="",dir="",CUT=24,SEARCH="";
 function go(){anim=true;draw()}
 try{A=JSON.parse(localStorage.getItem("hz_admin"))}catch(e){}
 function p2(n){return(n<10?"0":"")+n}
@@ -52,9 +52,9 @@ function loginView(){$("out").hidden=true;document.title="Hazel admin";var c=$("
 
 function skel(){$("out").hidden=false;var c=$("app");c.innerHTML="";[40,70,160,110].forEach(function(h){var d=el("div","sk");d.style.height=h+"px";c.appendChild(d)})}
 function load(quiet){if(!A){loginView();return}if(!quiet){skel();rpc("release_expired").catch(function(){})}
-  Promise.all([api("/rest/v1/bookings?select=*&order=day.asc,created_at.asc"),api("/rest/v1/slot_holds?select=day,slot,slot_time,booking_id"),api("/rest/v1/settings?select=slot_times,work_days,cutoff_hours&id=eq.1")]).then(function(x){
+  Promise.all([api("/rest/v1/bookings?select=*&order=day.asc,created_at.asc"),api("/rest/v1/slot_holds?select=day,slot,slot_time,booking_id"),api("/rest/v1/settings?select=slot_times,work_days,cutoff_hours&id=eq.1"),api("/rest/v1/clients?select=phone_key,notes").catch(function(){return []})]).then(function(x){
     if(!x[2].length){var c=$("app");c.innerHTML="";c.appendChild(el("div","card","This account isn’t set up as an admin. Check your email is listed in 02_admins.sql."));$("out").hidden=false;return}
-    var sig=JSON.stringify([x[0].map(function(b){return[b.id,b.status,b.day,b.times,b.proposed_day,b.proposed_times]}),x[1]]);if(quiet&&sig===LAST)return;LAST=sig;DATA.b=x[0];DATA.h=x[1];SL=x[2][0].slot_times;WK=x[2][0].work_days;CUT=x[2][0].cutoff_hours;if(!quiet)anim=true;draw();if(!cleaned){cleaned=true;cleanup()}
+    var sig=JSON.stringify([x[0].map(function(b){return[b.id,b.status,b.day,b.times,b.proposed_day,b.proposed_times]}),x[1]]);if(quiet&&sig===LAST)return;LAST=sig;DATA.b=x[0];DATA.h=x[1];DATA.c={};(x[3]||[]).forEach(function(r){DATA.c[r.phone_key]=r.notes||""});SL=x[2][0].slot_times;WK=x[2][0].work_days;CUT=x[2][0].cutoff_hours;if(!quiet)anim=true;draw();if(!cleaned){cleaned=true;cleanup()}
   }).catch(function(e){if(e.message==="auth"||e.status===401||/JWT|expired/i.test(e.message)){signOut()}else if(!quiet){$("app").innerHTML="";$("app").appendChild(el("div","card","Couldn’t load bookings. Check your connection and refresh."))}})}
 function setSt(b,st,msg){b.status=st;LAST="";draw();act(rpc("admin_set_status",{p_id:b.id,p_status:st}),msg)}
 function act(p,ok){return p.then(function(){if(ok)toast(ok);load(true)}).catch(function(e){toast(e.message==="slot_taken"?"That slot was just taken.":e.message==="unsupported"?"This booking can’t be moved here. Message the client.":"Something went wrong. Please try again.");load(true)})}
@@ -86,7 +86,7 @@ function picker(b,card,label,fn){if(card.querySelector(".pk"))return;var p=el("d
 function draw(){var c=$("app");c.innerHTML="";c.className=anim?"anim"+(dir?" d-"+dir:""):"";anim=false;dir="";$("out").hidden=false;
   var pend=DATA.b.filter(function(b){return b.status==="Pending"||b.status==="New time proposed"||b.status==="Change requested"}),today=t0(),lim7=(function(){var d=t0();d.setDate(d.getDate()-CLEAN_DAYS);return d})();
   document.title=(pend.length?"("+pend.length+") ":"")+"Hazel admin";
-  c.appendChild(el("h2","","Hello, Hazel"));var tb=el("div","tabs");["Bookings","Settings"].forEach(function(t){var b=el("button","tab",t);b.type="button";b.setAttribute("aria-pressed",t===TAB);b.onclick=function(){dir=t==="Settings"?"r":"l";if(t==="Settings")MSEC=null;TAB=t;go()};tb.appendChild(b)});c.appendChild(tb);if(TAB==="Settings"){settings(c,today);return}
+  c.appendChild(el("h2","","Hello, Hazel"));var tb=el("div","tabs");["Bookings","Clients","Settings"].forEach(function(t){var b=el("button","tab",t);b.type="button";b.setAttribute("aria-pressed",t===TAB);b.onclick=function(){dir=["Bookings","Clients","Settings"].indexOf(t)>["Bookings","Clients","Settings"].indexOf(TAB)?"r":"l";if(t==="Settings")MSEC=null;TAB=t;go()};tb.appendChild(b)});c.appendChild(tb);if(TAB==="Clients"){clientsView(c);return}if(TAB==="Settings"){settings(c,today);return}
   var sg=el("div","stats");[[pend.length,"Need you"],[DATA.b.filter(function(b){return b.status==="Confirmed"&&pd(b.day)>=today}).length,"Upcoming"],[DATA.h.filter(function(h){return !h.booking_id}).length,"Blocked slots"]].forEach(function(x){var t=el("div","stat");t.appendChild(el("b","",x[0]));t.appendChild(el("small","",x[1]));sg.appendChild(t)});c.appendChild(sg);
   
   var sr=el("input");sr.id="srch";sr.type="search";sr.placeholder="Search by name, phone or booking code";sr.value=SEARCH;sr.oninput=function(){SEARCH=sr.value;draw();var n=$("srch");n.focus();var l=n.value.length;try{n.setSelectionRange(l,l)}catch(e){}};c.appendChild(sr);
@@ -205,7 +205,7 @@ function appearanceCard(c){var card=el("div","card"),row=el("div","chips");card.
   [["Rose","#c97b93"],["Blush","#e6a4b8"],["Fuchsia","#e0527f"],["Gold","#d9b66b"],["Lavender","#a99be0"],["Sage","#8fc1a9"],["Teal","#5fb3b3"]].forEach(function(o){var b=el("button","sw");b.type="button";b.style.background=o[1];b.title=o[0];b.setAttribute("aria-label",o[0]);b.setAttribute("aria-pressed",(hzAccent()||"#c97b93")===o[1]);
     b.onclick=function(){hzAccent(o[1]);Array.prototype.forEach.call(sw.children,function(k){k.setAttribute("aria-pressed",k===b)})};sw.appendChild(b)});
   card.appendChild(sw);card.appendChild(el("p","cap","Used for the main buttons and highlights. It changes only on this device."));c.appendChild(card)}
-function accountCard(c){appearanceCard(c);var nc=el("div","card"),ios=/iphone|ipad/i.test(navigator.userAgent),sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+function accountCard(c){appearanceCard(c);backupCard(c);var nc=el("div","card"),ios=/iphone|ipad/i.test(navigator.userAgent),sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
   nc.innerHTML='<h2>Notifications</h2><p class="cap" id="nm0"></p><button class="btn" id="ng">Turn on alerts on this device</button><p class="cap" id="nm"></p>';c.appendChild(nc);
   $("nm0").textContent=ios&&!sa?"On iPhone: tap Share in Safari, choose Add to Home Screen, then open Hazel from your Home Screen and come back here.":"Get an alert on this device when a client books, asks for a change, or cancels.";
   $("ng").onclick=enablePush;
@@ -224,7 +224,7 @@ function enablePush(){var m=$("nm");m.textContent="";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 var SEC="Availability",SECS=[["Availability",availabilityCard],["Hours",hoursCard],["Page text",textCard],["Photos",photosCard],["Account",accountCard]];
 var MSEC=null,CHEV='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
-SDESC={"Availability":"Block time off for lunch or a day away","Hours":"Start times and working days","Page text":"About me, the FAQ and the Find me box","Photos":"Banner, services, gallery and About photo","Account":"Alerts on this device and your password"};
+SDESC={"Availability":"Block time off for lunch or a day away","Hours":"Start times and working days","Page text":"About me, the FAQ and the Find me box","Photos":"Banner, services, gallery and About photo","Account":"Appearance, backup, alerts and your password"};
 function mobileSettings(c,today){
   if(!MSEC){SECS.forEach(function(s,i){var r=el("button","srow");r.type="button";var d=el("div","");d.appendChild(el("b","",s[0]));d.appendChild(el("small","",SDESC[s[0]]));r.appendChild(d);var cv=el("span","chev2");cv.innerHTML=CHEV;r.appendChild(cv);r.style.animationDelay=(i*60)+"ms";r.onclick=function(){dir="r";MSEC=s[0];go();window.scrollTo(0,0)};c.appendChild(r)});return}
   var bk=el("button","sback","‹  Settings");bk.type="button";bk.onclick=function(){dir="l";MSEC=null;go();window.scrollTo(0,0)};c.appendChild(bk);
@@ -235,6 +235,42 @@ function settings(c,today){
   SECS.forEach(function(s){var b=el("button","snb",s[0]);b.type="button";b.setAttribute("aria-pressed",s[0]===SEC);b.onclick=function(){if(SEC===s[0])return;dir=order.indexOf(s[0])>order.indexOf(SEC)?"r":"l";SEC=s[0];go()};nav.appendChild(b)});
   wrap.appendChild(nav);wrap.appendChild(pn);c.appendChild(wrap);
   SECS.forEach(function(s){if(s[0]===SEC)s[1](pn,today)})}
+var CQ="",DOWN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function pkey(p){return (p||"").replace(/\D/g,"").slice(-9)}
+function groups(){var m={};DATA.b.forEach(function(b){var k=pkey(b.phone);(m[k]=m[k]||{k:k,bs:[]}).bs.push(b)});
+  return Object.keys(m).map(function(k){var g=m[k];g.bs.sort(function(x,y){return x.day<y.day?1:x.day>y.day?-1:0});var l=g.bs[0],e=g.bs.filter(function(b){return b.email})[0];g.name=l.name;g.phone=l.phone;g.email=e?e.email:"";g.notes=DATA.c[k]||"";return g}).sort(function(x,y){return x.bs[0].day<y.bs[0].day?1:-1})}
+function clientsView(c){var today=t0(),G=groups();c.appendChild(el("h2","","Clients"));
+  var sr=el("input");sr.id="csrch";sr.type="search";sr.placeholder="Search clients by name, phone or notes";sr.value=CQ;sr.oninput=function(){CQ=sr.value;draw();var n=$("csrch");n.focus();var l=n.value.length;try{n.setSelectionRange(l,l)}catch(e){}};c.appendChild(sr);
+  var q=CQ.trim().toLowerCase(),qd=q.replace(/\D/g,"");
+  var L=G.filter(function(g){return !q||(g.name+" "+g.email+" "+g.notes).toLowerCase().indexOf(q)>-1||(qd.length>2&&g.phone.replace(/\D/g,"").indexOf(qd)>-1)});
+  if(!L.length)c.appendChild(el("div","card",G.length?"No clients match.":"No clients yet. They appear here after their first booking."));
+  L.forEach(function(g){var id="c"+g.k,k=el("div","card bk"+(OPEN[id]?" open":"")),t=el("div","hd top"),mid=el("div",""),cb=el("div","cb"),cw=el("div",""),ci=el("div","cbi");
+    var done=g.bs.filter(function(b){return b.status==="Confirmed"&&pd(b.day)<today}),up=g.bs.filter(function(b){return pd(b.day)>=today&&b.status!=="Cancelled"&&b.status!=="Declined"}).sort(function(x,y){return x.day<y.day?-1:1})[0];
+    mid.appendChild(el("b","",g.name));mid.appendChild(el("br"));mid.appendChild(el("small","",(done.length?done.length+(done.length>1?" visits":" visit")+" · last "+fmt(pd(done[0].day)):"New client")+(up?" · next "+fmt(pd(up.day)):"")));
+    t.setAttribute("role","button");t.tabIndex=0;t.setAttribute("aria-expanded",!!OPEN[id]);t.appendChild(el("div","av",g.name.charAt(0)));t.appendChild(mid);var cv=el("span","chev");cv.innerHTML=DOWN;t.appendChild(cv);
+    var tg=function(){OPEN[id]=!OPEN[id];k.classList.toggle("open",!!OPEN[id]);t.setAttribute("aria-expanded",!!OPEN[id])};t.onclick=tg;t.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}};
+    k.appendChild(t);cw.appendChild(ci);cb.appendChild(cw);
+    var info=el("p","");info.style.cssText="margin:0 0 10px;font-size:14px;color:var(--mute)";var tel=el("a","",g.phone);tel.href="tel:"+g.phone.replace(/[^\d+]/g,"");info.appendChild(tel);info.appendChild(document.createTextNode(" · "));
+    var wa=el("a","","WhatsApp");wa.href="https://wa.me/"+waNum(g.phone);wa.target="_blank";wa.rel="noopener";info.appendChild(wa);if(g.email)info.appendChild(document.createTextNode(" · "+g.email));ci.appendChild(info);
+    ci.appendChild(el("small","","Bookings"));
+    g.bs.slice(0,8).forEach(function(b){var r=el("div","kv");r.appendChild(el("span","",fmt(pd(b.day))+" · "+b.service+(b.service2?" + "+b.service2:"")));r.appendChild(el("b","",b.status));ci.appendChild(r)});
+    if(g.bs.length>8)ci.appendChild(el("small","","+ "+(g.bs.length-8)+" older"));
+    var lb=el("label","","Private notes (only you can see these)");lb.style.marginTop="12px";ci.appendChild(lb);
+    var ta=el("textarea");ta.rows=3;ta.maxLength=1000;ta.placeholder="Allergies, favourite styles, anything to remember";ta.value=g.notes;ci.appendChild(ta);
+    var sv=el("button","btn","Save notes"),ms=el("small","");ms.style.marginLeft="10px";
+    sv.onclick=function(){api("/rest/v1/clients?on_conflict=phone_key",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({phone_key:g.k,notes:ta.value.trim(),updated_at:new Date().toISOString()})}).then(function(){DATA.c[g.k]=ta.value.trim();g.notes=DATA.c[g.k];ms.textContent="Saved."}).catch(function(){ms.textContent="Couldn’t save."})};
+    ci.appendChild(sv);ci.appendChild(ms);k.appendChild(cb);c.appendChild(k)});
+  Array.prototype.forEach.call(c.querySelectorAll(".card"),function(x,i){x.style.animationDelay=Math.min(i,8)*70+"ms"})}
+
+function csv(rows,plain){return "\ufeff"+rows.map(function(r){return r.map(function(v,i){v=v==null?"":String(v);if(plain.indexOf(i)<0&&/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(",")}).join("\r\n")}
+function dl(name,rows,plain){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv(rows,plain)],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},600)}
+function backupCard(c){var card=el("div","card"),row=el("div","row");card.appendChild(el("h2","","Backup"));
+  card.appendChild(el("p","cap","Download your records as spreadsheets that open in Excel or Google Sheets. Keep a copy somewhere safe, such as your email or a cloud drive."));
+  var b1=el("button","btn o","Download bookings"),b2=el("button","btn o","Download clients"),ms=el("p","cap");
+  b1.onclick=function(){dl("bookings-"+iso(new Date())+".csv",[["Reference","Name","Phone","Email","Service","Second service","Day","Time","Status","Notes","Preferred time","Booked on"]].concat(DATA.b.map(function(b){return[b.ref,b.name,b.phone,b.email,b.service,b.service2,b.day,(b.times||[]).join(" + "),b.status,b.notes,b.preferred,b.created_at]})),[0,2,6,7,8,11]);ms.textContent="Bookings downloaded."};
+  b2.onclick=function(){dl("clients-"+iso(new Date())+".csv",[["Name","Phone","Email","Bookings","Last booking","Private notes"]].concat(groups().map(function(g){return[g.name,g.phone,g.email,g.bs.length,g.bs[0].day,g.notes]})),[1,3,4]);ms.textContent="Clients downloaded."};
+  row.appendChild(b1);row.appendChild(b2);card.appendChild(row);card.appendChild(ms);c.appendChild(card)}
+
 function hashParams(){var o={};location.hash.replace(/^#/,"").split("&").forEach(function(p){var i=p.indexOf("=");if(i>0)o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1).replace(/\+/g," "))});return o}
 function passView(t,mode){$("out").hidden=true;var c=$("app");c.innerHTML="";c.appendChild(el("h2","",mode==="invite"?"Welcome! Set your password":"Choose a new password"));
   var f=el("div","card");f.innerHTML='<label for="np">New password (at least 8 characters)</label><input id="np" type="password" autocomplete="new-password"><label for="np2">Repeat password</label><input id="np2" type="password" autocomplete="new-password"><button class="btn" id="npg">Save password</button><p class="err" id="nperr"></p>';c.appendChild(f);
