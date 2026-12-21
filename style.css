@@ -139,7 +139,7 @@ main{padding-bottom:110px}
 @media (prefers-reduced-motion:reduce){#app.anim .srow{animation:none!important}}
 #findText b{display:block;font-size:17px;margin-bottom:2px}#findText div{color:var(--mute)}
 .addr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 4px}.addr span{font-weight:500}.btn.sm{padding:6px 14px;min-height:36px;font-size:14px}
-html[data-theme="dark"]{color-scheme:dark;--bg:#150f11;--card:#211a1d;--ink:#f4ebe6;--mute:#b3a2a5;--line:#392d31;--wine:#e08aa3;--gold:#d9b66b;--on:#1b0f13}
+html[data-theme="dark"]{color-scheme:dark;--bg:#150f11;--card:#211a1d;--ink:#f4ebe6;--mute:#b3a2a5;--line:#392d31;--wine:var(--acc,#c97b93);--gold:#d9b66b;--on:#1b0f13}
 html[data-theme="dark"] .badge{background:#3d3118;color:#f1d9a4}
 html[data-theme="dark"] .badge.ok{background:#1d3a1f;color:#bfe3bb}
 html[data-theme="dark"] .badge.no{background:#4a1f21;color:#ffb4ad}
@@ -148,3 +148,10 @@ html[data-theme="dark"] .sk{background:linear-gradient(90deg,var(--line) 25%,#2c
 html[data-theme="dark"] .err{color:#ff9d94}
 html[data-theme="dark"] .av,html[data-theme="dark"] .sl.b,html[data-theme="dark"] .tab[aria-pressed="true"],html[data-theme="dark"] .snb[aria-pressed="true"]{color:var(--on)}
 html[data-theme="dark"] .card a.btn:not(.o){color:var(--on)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;box-shadow:0 0 0 1px var(--line)}.sw[aria-pressed="true"]{border-color:var(--ink)}
+html[data-theme="dark"] .btn.o,html[data-theme="dark"] .card a.btn.o{color:var(--ink);border-color:#4b3b41;background:transparent}
+html[data-theme="dark"] .btn.o:hover{border-color:var(--gold)}
+html[data-theme="dark"] h2,html[data-theme="dark"] .card h3,html[data-theme="dark"] .stat b,html[data-theme="dark"] .sback{color:var(--ink)}
+html[data-theme="dark"] .card a:not(.btn){color:var(--gold)}
+html[data-theme="dark"] .chip[aria-pressed="true"],html[data-theme="dark"] .snb[aria-pressed="true"],html[data-theme="dark"] .tab[aria-pressed="true"],html[data-theme="dark"] .sl.b{background:color-mix(in srgb,var(--wine) 24%,var(--card));border-color:var(--wine);color:var(--ink)}
+html[data-theme="dark"] .av{background:color-mix(in srgb,var(--wine) 24%,var(--card));color:var(--wine)}
