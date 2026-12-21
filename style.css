@@ -155,3 +155,11 @@ html[data-theme="dark"] h2,html[data-theme="dark"] .card h3,html[data-theme="dar
 html[data-theme="dark"] .card a:not(.btn){color:var(--gold)}
 html[data-theme="dark"] .chip[aria-pressed="true"],html[data-theme="dark"] .snb[aria-pressed="true"],html[data-theme="dark"] .tab[aria-pressed="true"],html[data-theme="dark"] .sl.b{background:color-mix(in srgb,var(--wine) 24%,var(--card));border-color:var(--wine);color:var(--ink)}
 html[data-theme="dark"] .av{background:color-mix(in srgb,var(--wine) 24%,var(--card));color:var(--wine)}
+.aboutcard{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:24px;display:grid;gap:22px}
+.aboutcard::before{content:"";position:absolute;right:-70px;top:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(184,145,74,.22),transparent 70%);pointer-events:none}
+.ph{position:relative;width:min(100%,250px);margin:6px auto 0}.ph::before{content:"";position:absolute;inset:12px -12px -12px 12px;border:1.5px solid var(--gold);border-radius:999px 999px 24px 24px;opacity:.75}
+.ph img{position:relative;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:999px 999px 22px 22px;display:block}
+.at{position:relative}.at h2{margin-bottom:10px}.at p{margin:0 0 14px;font-size:17px;line-height:1.65}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.chips2 span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px}
+.sig{font:italic 600 28px "Cormorant Garamond",serif;color:var(--wine)}
+@media (min-width:700px){.aboutcard{grid-template-columns:250px 1fr;align-items:center;gap:36px;padding:34px}}

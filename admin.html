@@ -13,7 +13,7 @@ window.hzAccent=function(x){if(x!==undefined){ac=x;try{localStorage.setItem("hz_
 if(q.addEventListener)q.addEventListener("change",function(){if(m==="auto")ap()})})();</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hazel">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn o" id="out" hidden>Sign out</button></header>
@@ -251,7 +251,7 @@ function clientsView(c){var today=t0(),G=groups();c.appendChild(el("h2","","Clie
     var tg=function(){OPEN[id]=!OPEN[id];k.classList.toggle("open",!!OPEN[id]);t.setAttribute("aria-expanded",!!OPEN[id])};t.onclick=tg;t.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}};
     k.appendChild(t);cw.appendChild(ci);cb.appendChild(cw);
     var info=el("p","");info.style.cssText="margin:0 0 10px;font-size:14px;color:var(--mute)";var tel=el("a","",g.phone);tel.href="tel:"+g.phone.replace(/[^\d+]/g,"");info.appendChild(tel);info.appendChild(document.createTextNode(" · "));
-    var wa=el("a","","WhatsApp");wa.href="https://wa.me/"+waNum(g.phone);wa.target="_blank";wa.rel="noopener";info.appendChild(wa);if(g.email)info.appendChild(document.createTextNode(" · "+g.email));ci.appendChild(info);
+    var wa=el("a","","WhatsApp");wa.href="https://wa.me/"+waNum(g.phone)+"?text="+encodeURIComponent("Hi "+g.name.split(" ")[0]+", it’s Hazel from Nailed by Hazel.");wa.target="_blank";wa.rel="noopener";info.appendChild(wa);if(g.email)info.appendChild(document.createTextNode(" · "+g.email));ci.appendChild(info);
     ci.appendChild(el("small","","Bookings"));
     g.bs.slice(0,8).forEach(function(b){var r=el("div","kv");r.appendChild(el("span","",fmt(pd(b.day))+" · "+b.service+(b.service2?" + "+b.service2:"")));r.appendChild(el("b","",b.status));ci.appendChild(r)});
     if(g.bs.length>8)ci.appendChild(el("small","","+ "+(g.bs.length-8)+" older"));
@@ -262,13 +262,13 @@ function clientsView(c){var today=t0(),G=groups();c.appendChild(el("h2","","Clie
     ci.appendChild(sv);ci.appendChild(ms);k.appendChild(cb);c.appendChild(k)});
   Array.prototype.forEach.call(c.querySelectorAll(".card"),function(x,i){x.style.animationDelay=Math.min(i,8)*70+"ms"})}
 
-function csv(rows,plain){return "\ufeff"+rows.map(function(r){return r.map(function(v,i){v=v==null?"":String(v);if(plain.indexOf(i)<0&&/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(",")}).join("\r\n")}
-function dl(name,rows,plain){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv(rows,plain)],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},600)}
+function csv(rows,plain,txt){return "\ufeff"+rows.map(function(r){return r.map(function(v,i){v=v==null?"":String(v);if(plain.indexOf(i)<0&&/^[=+\-@\t\r]/.test(v))v="'"+v;if(txt.indexOf(i)>-1&&v)return '="'+v.replace(/"/g,'""')+'"';return '"'+v.replace(/"/g,'""')+'"'}).join(",")}).join("\r\n")}
+function dl(name,rows,plain,txt){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv(rows,plain,txt||[])],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},600)}
 function backupCard(c){var card=el("div","card"),row=el("div","row");card.appendChild(el("h2","","Backup"));
   card.appendChild(el("p","cap","Download your records as spreadsheets that open in Excel or Google Sheets. Keep a copy somewhere safe, such as your email or a cloud drive."));
   var b1=el("button","btn o","Download bookings"),b2=el("button","btn o","Download clients"),ms=el("p","cap");
-  b1.onclick=function(){dl("bookings-"+iso(new Date())+".csv",[["Reference","Name","Phone","Email","Service","Second service","Day","Time","Status","Notes","Preferred time","Booked on"]].concat(DATA.b.map(function(b){return[b.ref,b.name,b.phone,b.email,b.service,b.service2,b.day,(b.times||[]).join(" + "),b.status,b.notes,b.preferred,b.created_at]})),[0,2,6,7,8,11]);ms.textContent="Bookings downloaded."};
-  b2.onclick=function(){dl("clients-"+iso(new Date())+".csv",[["Name","Phone","Email","Bookings","Last booking","Private notes"]].concat(groups().map(function(g){return[g.name,g.phone,g.email,g.bs.length,g.bs[0].day,g.notes]})),[1,3,4]);ms.textContent="Clients downloaded."};
+  b1.onclick=function(){dl("bookings-"+iso(new Date())+".csv",[["Reference","Name","Phone","Email","Service","Second service","Day","Time","Status","Notes","Preferred time","Booked on"]].concat(DATA.b.map(function(b){return[b.ref,b.name,b.phone,b.email,b.service,b.service2,b.day,(b.times||[]).join(" + "),b.status,b.notes,b.preferred,b.created_at]})),[0,2,6,7,8,11],[2]);ms.textContent="Bookings downloaded."};
+  b2.onclick=function(){dl("clients-"+iso(new Date())+".csv",[["Name","Phone","Email","Bookings","Latest booking","Private notes"]].concat(groups().map(function(g){return[g.name,g.phone,g.email,g.bs.length,g.bs[0].day,g.notes]})),[1,3,4],[1]);ms.textContent="Clients downloaded."};
   row.appendChild(b1);row.appendChild(b2);card.appendChild(row);card.appendChild(ms);c.appendChild(card)}
 
 function hashParams(){var o={};location.hash.replace(/^#/,"").split("&").forEach(function(p){var i=p.indexOf("=");if(i>0)o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1).replace(/\+/g," "))});return o}
