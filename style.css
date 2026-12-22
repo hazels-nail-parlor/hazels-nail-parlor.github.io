@@ -172,3 +172,5 @@ html[data-fest="valentine"] .festbar{background:#f3d3dc;color:#6b1d2f;--l1:#e07a
 html[data-fest] .hero .w{z-index:1}
 html[data-fest] .hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.55;background-image:radial-gradient(circle,rgba(255,236,190,.95) 1px,transparent 1.6px),radial-gradient(circle,rgba(255,236,190,.75) 1px,transparent 1.6px);background-size:96px 96px,150px 150px;background-position:0 0,48px 70px;animation:twk 3.6s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.festbar,.festbar::after,html[data-fest] .hero::after{animation:none}}
+html[data-fest="independence"] .festbar{background:#141414;color:#fff;--l1:#ce1126;--l2:#ffffff;--l3:#2f9e44}
+html[data-fest="mothers"] .festbar{background:#f6dfe6;color:#6b1d2f;--l1:#e07a96;--l2:#e2c27e;--l3:#f6b4c6}
