@@ -13,7 +13,7 @@ window.hzAccent=function(x){if(x!==undefined){ac=x;try{localStorage.setItem("hz_
 if(q.addEventListener)q.addEventListener("change",function(){if(m==="auto")ap()})})();</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hazel">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn o" id="out" hidden>Sign out</button></header>
@@ -184,6 +184,58 @@ function cardsCard(c){var card=el("div","card"),box=el("div",""),ps=el("p","cap"
     sv.onclick=function(){saveContent([{key:"about_chips",value:JSON.stringify(chips.filter(function(t){return t.trim()}).map(function(t){return t.trim()}))},{key:"how_steps",value:JSON.stringify(how)},{key:"reviews",value:JSON.stringify(revs.filter(function(r){return(r.q||"").trim()}).map(function(r){return{q:r.q.trim(),n:(r.n||"").trim()}}))},{key:"faq",value:JSON.stringify(faq.filter(function(x){return x.q.trim()&&x.a.trim()}))}],ps)};
     box.appendChild(sv);box.appendChild(ps)})}
 
+function pricesCard(c){var card=el("div","card"),box=el("div","");card.appendChild(el("h2","","Prices"));card.appendChild(box);c.appendChild(card);
+  function load(){Promise.all([api("/rest/v1/price_items?select=*&order=position.asc"),api("/rest/v1/site_content?select=key,value&key=in.(prices_on,prices_note)")]).then(function(x){
+    var V={};x[1].forEach(function(r){V[r.key]=r.value});start(x[0],V.prices_on!=="0",V.prices_note||"")}).catch(function(){box.textContent="Couldn’t load prices. Please try again."})}
+  function money(n){return "MK"+n.toLocaleString("en-US")}
+  function start(items,on,noteV){var orig=JSON.parse(JSON.stringify(items)),ps=el("p","cap"),prev=el("div","");
+    var note=null;
+    function paint(){box.innerHTML="";
+      box.appendChild(el("label","","Show prices on the site"));var sw=el("div","chips");
+      [[true,"Shown"],[false,"Hidden"]].forEach(function(o){var b=el("button","chip",o[1]);b.type="button";b.setAttribute("aria-pressed",on===o[0]);b.onclick=function(){on=o[0];Array.prototype.forEach.call(sw.children,function(k){k.setAttribute("aria-pressed",k===b)})};sw.appendChild(b)});box.appendChild(sw);
+      box.appendChild(el("label","","Note under the list (leave as is for the standard wording)"));note=el("textarea");note.maxLength=400;note.value=noteV;note.placeholder="Prices are in kwacha. The final price depends on length, design and extras, and I’ll confirm it when I accept your booking.";note.oninput=function(){noteV=note.value};box.appendChild(note);autoTA(note);
+      // raise-all tool
+      var bt=el("div","card");bt.style.background="var(--bg)";bt.appendChild(el("h3","","Raise or lower prices"));
+      var cats=[];items.forEach(function(it){if(cats.indexOf(it.category)<0)cats.push(it.category)});
+      var ty=el("select"),vl=el("input"),rd=el("select"),sc=el("select");
+      [["pct","Percent (%)"],["amt","Amount (MK)"]].forEach(function(o){var p=el("option","",o[1]);p.value=o[0];ty.appendChild(p)});
+      vl.type="number";vl.placeholder="e.g. 10 or 2000 (use - to lower)";
+      [["1","Don’t round"],["500","Round to nearest MK500"],["1000","Round to nearest MK1,000"]].forEach(function(o){var p=el("option","",o[1]);p.value=o[0];rd.appendChild(p)});rd.value="500";
+      var all=el("option","","All prices");all.value="";sc.appendChild(all);cats.forEach(function(cn){var p=el("option","",cn);p.value=cn;sc.appendChild(p)});
+      [["How much changes",ty],["Value",vl],["Rounding",rd],["Applies to",sc]].forEach(function(r){bt.appendChild(el("label","",r[0]));bt.appendChild(r[1])});
+      function calc(){var v=+vl.value,r=+rd.value,out=[];if(!v)return out;items.forEach(function(it){if(sc.value&&it.category!==sc.value)return;var n=ty.value==="pct"?it.price*(1+v/100):it.price+v;n=Math.max(0,Math.round(n/r)*r);if(n!==it.price)out.push({it:it,n:n})});return out}
+      var pb=el("button","btn o","Preview"),ab=el("button","btn","Apply to the list below");ab.disabled=true;
+      pb.onclick=function(){var ch=calc();prev.innerHTML="";ab.disabled=!ch.length;if(!ch.length){prev.appendChild(el("p","cap","No prices would change."));return}
+        ch.slice(0,10).forEach(function(x){var r=el("div","kv");r.appendChild(el("span","",x.it.name+" ("+x.it.category+")"));r.appendChild(el("b","",money(x.it.price)+" → "+money(x.n)));prev.appendChild(r)});
+        if(ch.length>10)prev.appendChild(el("p","cap","+ "+(ch.length-10)+" more"));prev.appendChild(el("p","cap","Nothing is saved until you press Save prices at the bottom."))};
+      ab.onclick=function(){calc().forEach(function(x){x.it.price=x.n});paint();ps.textContent="Applied. Check the list, then press Save prices."};
+      var rw=el("div","row");rw.appendChild(pb);rw.appendChild(ab);bt.appendChild(rw);bt.appendChild(prev);box.appendChild(bt);
+      // list
+      var map={},ord=[];items.forEach(function(it){if(!map[it.category]){map[it.category]=[];ord.push(it.category)}map[it.category].push(it)});
+      function mv(it,d){var idx=items.indexOf(it),j=idx+d;while(j>=0&&j<items.length&&items[j].category!==it.category)j+=d;if(j<0||j>=items.length)return;var t=items[j];items[j]=it;items[idx]=t;paint()}
+      ord.forEach(function(cat){var g=el("div","card");g.style.background="var(--bg)";var ci=el("input");ci.value=cat;ci.maxLength=40;ci.style.fontWeight="600";ci.onchange=function(){var nv=ci.value.trim()||cat;map[cat].forEach(function(it){it.category=nv});paint()};g.appendChild(ci);
+        map[cat].forEach(function(it){var r=el("div","prc"),l1=el("div","l1"),l2=el("div","l2");
+          var ni=el("input");ni.placeholder="Name";ni.maxLength=80;ni.value=it.name;ni.oninput=function(){it.name=ni.value};
+          var pi=el("input");pi.type="number";pi.min=0;pi.setAttribute("inputmode","numeric");pi.value=it.price;pi.oninput=function(){it.price=Math.max(0,Math.round(+pi.value||0))};
+          l1.appendChild(ni);l1.appendChild(pi);
+          [["Indent","variant"],["+","plus"],["From","from_price"],["Hide","hidden"]].forEach(function(f){var b=el("button","chip",f[0]);b.type="button";b.setAttribute("aria-pressed",!!it[f[1]]);b.onclick=function(){it[f[1]]=!it[f[1]];b.setAttribute("aria-pressed",!!it[f[1]])};l2.appendChild(b)});
+          var up=el("button","btn o","↑"),dn=el("button","btn o","↓"),rm=el("button","btn o","✕");up.setAttribute("aria-label","Move up");dn.setAttribute("aria-label","Move down");rm.setAttribute("aria-label","Remove");
+          up.onclick=function(){mv(it,-1)};dn.onclick=function(){mv(it,1)};rm.onclick=function(){items.splice(items.indexOf(it),1);paint()};l2.appendChild(up);l2.appendChild(dn);l2.appendChild(rm);r.appendChild(l1);r.appendChild(l2);g.appendChild(r)});
+        var ad=el("button","btn o","Add an item to "+cat);ad.style.marginTop="10px";ad.onclick=function(){var last=items.lastIndexOf(map[cat][map[cat].length-1]);items.splice(last+1,0,{category:cat,name:"",price:0,variant:false,plus:false,from_price:false,hidden:false});paint()};g.appendChild(ad);box.appendChild(g)});
+      var ac=el("button","btn o","Add a category");ac.onclick=function(){items.push({category:"New category",name:"",price:0,variant:false,plus:false,from_price:false,hidden:false});paint()};box.appendChild(ac);
+      box.appendChild(el("p","cap","Indent shows a line under the one above it. + shows it as an add-on (+MK10,000). From shows “from MK…”. Hide keeps it saved but off the site."));
+      var sv=el("button","btn","Save prices");sv.style.cssText="display:block;margin-top:12px";
+      sv.onclick=function(){var ok=items.filter(function(it){return it.name.trim()&&it.category.trim()});ok.forEach(function(it,k){it.position=k;it.name=it.name.trim();it.category=it.category.trim()});
+        var keep={};ok.forEach(function(it){if(it.id)keep[it.id]=1});var del=orig.filter(function(o){return !keep[o.id]}).map(function(o){return o.id}),ops=[];
+        function fld(o){return{category:o.category,name:o.name,price:o.price,variant:!!o.variant,plus:!!o.plus,from_price:!!o.from_price,hidden:!!o.hidden,position:o.position}}
+        if(del.length)ops.push(api("/rest/v1/price_items?id=in.("+del.join(",")+")",{method:"DELETE"}));
+        ok.forEach(function(it){if(it.id){var o=orig.filter(function(x){return x.id===it.id})[0];if(JSON.stringify(fld(it))!==JSON.stringify(fld(o)))ops.push(api("/rest/v1/price_items?id=eq."+it.id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(fld(it))}))}});
+        var nw=ok.filter(function(it){return !it.id}).map(fld);if(nw.length)ops.push(api("/rest/v1/price_items",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(nw)}));
+        ps.textContent="Saving…";Promise.all(ops).then(function(){return saveContent([{key:"prices_on",value:on?"1":"0"},{key:"prices_note",value:noteV.trim()},{key:"prices_updated",value:iso(new Date())}],ps)}).then(function(){load()}).catch(function(){ps.textContent="Couldn’t save. Please try again."})};
+      box.appendChild(sv);box.appendChild(ps)}
+    paint()}
+  load()}
+
 function festiveCard(c){var card=el("div","card"),box=el("div",""),ps=el("p","cap");card.appendChild(el("h2","","Festive theme"));card.appendChild(box);c.appendChild(card);
   function fd(s){var p=s.split("-");return +p[1]+" "+MN[+p[0]-1]}
   api("/rest/v1/site_content?select=key,value&key=eq.festive").then(function(rows){var s=null;try{s=JSON.parse(rows[0].value)}catch(e){}paint(s||{mode:"auto"})}).catch(function(){paint({mode:"auto"})});
@@ -259,9 +311,9 @@ function enablePush(){var m=$("nm");m.textContent="";
   .then(function(){m.textContent="Alerts are on for this device."})
   .catch(function(e){m.textContent=e.message==="denied"?"Alerts were blocked. Allow notifications for this site in your phone settings, then try again.":"Couldn’t turn on alerts. Please try again."})}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
-var SEC="Availability",SECS=[["Availability",availabilityCard],["Hours",hoursCard],["Page text",textCard],["Cards & FAQ",cardsCard],["Photos",photosCard],["Festive",festiveCard],["Account",accountCard]];
+var SEC="Availability",SECS=[["Availability",availabilityCard],["Hours",hoursCard],["Prices",pricesCard],["Page text",textCard],["Cards & FAQ",cardsCard],["Photos",photosCard],["Festive",festiveCard],["Account",accountCard]];
 var MSEC=null,CHEV='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
-SDESC={"Availability":"Block time off for lunch or a day away","Hours":"Start times and working days","Page text":"About me, the Find me box and address","Cards & FAQ":"About tags, How it works, reviews and questions","Festive":"Seasonal looks for the landing page","Photos":"Banner, services, gallery and About photo","Account":"Appearance, backup, alerts and your password"};
+SDESC={"Availability":"Block time off for lunch or a day away","Hours":"Start times and working days","Prices":"Your price list, with a raise-all tool","Page text":"About me, the Find me box and address","Cards & FAQ":"About tags, How it works, reviews and questions","Festive":"Seasonal looks for the landing page","Photos":"Banner, services, gallery and About photo","Account":"Appearance, backup, alerts and your password"};
 function mobileSettings(c,today){
   if(!MSEC){SECS.forEach(function(s,i){var r=el("button","srow");r.type="button";var d=el("div","");d.appendChild(el("b","",s[0]));d.appendChild(el("small","",SDESC[s[0]]));r.appendChild(d);var cv=el("span","chev2");cv.innerHTML=CHEV;r.appendChild(cv);r.style.animationDelay=(i*60)+"ms";r.onclick=function(){dir="r";MSEC=s[0];go();window.scrollTo(0,0)};c.appendChild(r)});return}
   var bk=el("button","sback","‹  Settings");bk.type="button";bk.onclick=function(){dir="l";MSEC=null;go();window.scrollTo(0,0)};c.appendChild(bk);

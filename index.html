@@ -8,15 +8,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:title" content="Nailed by Hazel: Book your nails"><meta property="og:description" content="Gel, acrylics, pedicures and lashes. Pick a time and request your slot."><meta property="og:image" content="https://hazels-nail-parlor.github.io/images/hero.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn" data-go="book">Book now</button></header>
 <main>
 <div id="v-home">
-  <div class="hero"><div class="w"><h1>Nails, done beautifully</h1><p>Gel, acrylics, pedicures and lashes. Pick a time that suits you, no sign-up needed.</p><button class="btn" data-go="book">Book your slot</button></div></div>
+  <div class="hero"><div class="w"><h1>Nails, done beautifully</h1><p>Gel, acrylics, pedicures and lashes. Pick a time that suits you, no sign-up needed.</p><button class="btn" data-go="book">Book your slot</button><a class="hlink" id="seePrices" href="#prices" hidden>See prices</a></div></div>
   <div class="w">
     <section><h2>Services</h2><div class="tiles"><div class="tile" style="--img:url(images/gel.jpg)"><span>Gel</span></div><div class="tile" style="--img:url(images/acrylic.jpg)"><span>Acrylic</span></div><div class="tile" style="--img:url(images/pedicure.jpg)"><span>Pedicure</span></div><div class="tile" style="--img:url(images/lashes.jpg)"><span>Lashes</span></div></div></section>
+    <section id="prices" hidden><h2>Prices</h2><div id="priceList"></div><p class="fine" id="priceNote" style="text-align:left"></p></section>
     <section><h2>How it works</h2><div class="how"><div class="card"><b>1. Choose</b><br>Pick your service, a day and a free time.</div><div class="card"><b>2. Request</b><br>Send it with your name and number. No sign-up.</div><div class="card"><b>3. Confirmed</b><br>Hazel confirms, and your private link shows the status.</div></div></section>
     <section><h2>Gallery</h2><div class="tiles g3" id="gal"></div></section>
     <section id="reviews" hidden><h2>Reviews</h2><div class="revs" id="revs"></div></section>
@@ -208,10 +209,22 @@ function applyFestive(raw){var set=null;try{set=raw?JSON.parse(raw):null}catch(e
   try{if(sessionStorage.getItem("fest_x")===p.key)return}catch(e){}
   h.setAttribute("data-fest",p.key);var b=el("div","festbar");b.appendChild(el("span","",p.greet));var x=el("button","fx","×");x.type="button";x.setAttribute("aria-label","Close");
   x.onclick=function(){b.remove();h.removeAttribute("data-fest");try{sessionStorage.setItem("fest_x",p.key)}catch(e){}};b.appendChild(x);document.body.insertBefore(b,document.body.firstChild)}
+var PITEMS=[],PRON="1",PNOTE="",PUPD="";
+function mk(n,o){return (o.plus?"+":"")+(o.from_price?"from ":"")+"MK"+n.toLocaleString("en-US")}
+function renderPrices(){var sec=$("prices");if(PRON==="0"||!PITEMS.length){sec.hidden=true;$("seePrices").hidden=true;return}
+  var box=$("priceList");box.innerHTML="";var cats=[],map={};PITEMS.forEach(function(p){if(!map[p.category]){map[p.category]=[];cats.push(p.category)}map[p.category].push(p)});
+  cats.forEach(function(cat,k){var d=el("details","pdet"),s=el("summary"),ps=map[cat],base=ps.filter(function(p){return !p.plus}).map(function(p){return p.price}),mn=base.length?Math.min.apply(null,base):null;
+    s.appendChild(el("span","",cat));if(mn!=null)s.appendChild(el("small","","from MK"+mn.toLocaleString("en-US")));d.appendChild(s);
+    var body=el("div","plist");ps.forEach(function(p){var r=el("div","pr"+(p.variant?" v":""));r.appendChild(el("span","nm",p.name));r.appendChild(el("span","dots"));r.appendChild(el("span","pv",mk(p.price,p)));body.appendChild(r)});
+    d.appendChild(body);if(k===0)d.open=true;box.appendChild(d)});
+  var up="";if(PUPD){var q=PUPD.split("-");if(q.length===3)up=" Prices updated "+(+q[2])+" "+MN[+q[1]-1]+" "+q[0]+"."}
+  $("priceNote").textContent=(PNOTE||"Prices are in kwacha. The final price depends on length, design and extras, and I’ll confirm it when I accept your booking.")+up;sec.hidden=false;$("seePrices").hidden=false}
+fetch(CFG.SB_URL+"/rest/v1/price_items?select=category,name,price,variant,plus,from_price&order=position.asc",{headers:{apikey:CFG.SB_KEY}}).then(function(r){return r.ok?r.json():[]}).then(function(rows){PITEMS=rows;renderPrices()}).catch(function(){});
 /* ---- page text managed from the dashboard ---- */
 fetch(CFG.SB_URL+"/rest/v1/site_content?select=key,value",{headers:{apikey:CFG.SB_KEY}}).then(function(r){return r.ok?r.json():[]}).then(function(rows){applyFestive((rows.filter(function(r){return r.key==="festive"})[0]||{}).value);rows.forEach(function(x){if(!x.value)return;
   if(x.key==="about_text")document.querySelector(".at p").textContent=x.value;
   else if(x.key==="find_text")renderFind(x.value);else if(x.key==="address_text"){ADDR=x.value;setMaps()}else if(x.key==="maps_url"){MAPS=x.value;setMaps()}
+  else if(x.key==="prices_on"){PRON=x.value;renderPrices()}else if(x.key==="prices_note"){PNOTE=x.value;renderPrices()}else if(x.key==="prices_updated"){PUPD=x.value;renderPrices()}
   else if(x.key==="about_chips"){var ch=jp(x.value),bx=document.querySelector(".chips2");if(ch.length){bx.innerHTML="";ch.forEach(function(t){if(t)bx.appendChild(el("span","",t))})}}
   else if(x.key==="how_steps"){var hw=jp(x.value);Array.prototype.forEach.call(document.querySelectorAll(".how .card"),function(cd,k){if(hw[k]){cd.innerHTML="";cd.appendChild(el("b","",hw[k].t));cd.appendChild(el("br"));cd.appendChild(document.createTextNode(hw[k].d))}})}
   else if(x.key==="reviews"){var rv=jp(x.value);if(rv.length){var rs=$("revs");rs.innerHTML="";rv.forEach(function(r){var d=el("div","rev");d.appendChild(document.createTextNode("“"+r.q+"”"));d.appendChild(el("b","",r.n||""));rs.appendChild(d)});$("reviews").hidden=false}}
