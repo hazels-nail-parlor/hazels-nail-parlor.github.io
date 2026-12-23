@@ -84,6 +84,12 @@ function picker(b,card,label,fn){if(card.querySelector(".pk"))return;var p=el("d
     if(!sl.children.length)sl.appendChild(el("small","","No free times that day."))}
   di.onchange=fill;p.appendChild(el("label","","Pick a day"));p.appendChild(di);p.appendChild(sl);card.appendChild(p);fill()}
 
+function waText(b){var n=b.name.split(" ")[0],link=location.origin+"/status.html?t="+b.token,d=b.proposed_day?fmt(pd(b.proposed_day))+" "+(b.proposed_times||[]).join(" + "):"";
+  if(b.status==="New time proposed")return "Hi "+n+", it’s Hazel. I’ve suggested a new time for your booking "+b.ref+": "+d+". Please check and accept it here: "+link;
+  if(b.status==="Change requested")return "Hi "+n+", it’s Hazel. I got your request to change booking "+b.ref+" and I’ll confirm shortly. You can follow it here: "+link;
+  if(b.status==="Confirmed")return "Hi "+n+", it’s Hazel. Your booking "+b.ref+" is confirmed for "+fmt(pd(b.day))+" "+tl(b)+". Details: "+link;
+  if(b.status==="Declined")return "Hi "+n+", it’s Hazel. Sorry, I can’t do that time for booking "+b.ref+". Could you pick another time here? "+location.origin+"/";
+  return "Hi "+n+", it’s Hazel about your booking "+b.ref+". "+link}
 function draw(){var c=$("app");c.innerHTML="";c.className=anim?"anim"+(dir?" d-"+dir:""):"";anim=false;dir="";$("out").hidden=false;
   var pend=DATA.b.filter(function(b){return b.status==="Pending"||b.status==="New time proposed"||b.status==="Change requested"}),today=t0(),lim7=(function(){var d=t0();d.setDate(d.getDate()-CLEAN_DAYS);return d})();
   document.title=(pend.length?"("+pend.length+") ":"")+"Hazel admin";
@@ -105,18 +111,18 @@ function draw(){var c=$("app");c.innerHTML="";c.className=anim?"anim"+(dir?" d-"
     t.appendChild(el("div","av",b.name.charAt(0)));t.appendChild(mid);t.appendChild(el("span",badge(b.status),b.status));var cv=el("span","chev");cv.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';t.appendChild(cv);var tg=function(){OPEN[b.id]=!OPEN[b.id];k.classList.toggle("open",!!OPEN[b.id]);t.setAttribute("aria-expanded",!!OPEN[b.id]);if(OPEN[b.id])ensure()};t.onclick=tg;t.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}};k.appendChild(t);
     var info=el("p","");info.style.cssText="margin:10px 0 0;font-size:14px;color:var(--mute)";
     var tel=el("a","",b.phone);tel.href="tel:"+b.phone.replace(/[^\d+]/g,"");info.appendChild(tel);info.appendChild(document.createTextNode(" · "));
-    var wa=el("a","","WhatsApp");wa.href="https://wa.me/"+waNum(b.phone)+"?text="+encodeURIComponent("Hi "+b.name.split(" ")[0]+", it’s Hazel about your booking "+b.ref+".");wa.target="_blank";wa.rel="noopener";info.appendChild(wa);
+    var wa=el("a","","WhatsApp");wa.href="https://wa.me/"+waNum(b.phone)+"?text="+encodeURIComponent(waText(b));wa.target="_blank";wa.rel="noopener";info.appendChild(wa);
     if(b.email)info.appendChild(document.createTextNode(" · "+b.email));
     if(b.notes)info.appendChild(document.createTextNode(" — “"+b.notes+"”"));ci.appendChild(info);
     var r=el("div","row"),one=b.times.length>0;
-    if(b.status==="Pending"&&pd(b.day)>=today){var ac=el("button","btn","Accept");ac.onclick=function(){setSt(b,"Confirmed","Confirmed.")};r.appendChild(ac);
-      if(one){var nt=el("button","btn o","New time");nt.onclick=function(){picker(b,ci,"New time sent to the client.","admin_propose")};r.appendChild(nt)}
-      var dc=el("button","btn o","Decline");dc.onclick=function(){setSt(b,"Declined","Declined.")};r.appendChild(dc)}
+    if(b.status==="Pending"&&pd(b.day)>=today){var ac=el("button","btn","Accept");ac.onclick=function(){setSt(b,"Confirmed","Confirmed. Tap Message on WhatsApp to tell them.")};r.appendChild(ac);
+      if(one){var nt=el("button","btn o","New time");nt.onclick=function(){picker(b,ci,"Suggested. Tap Message on WhatsApp to tell them.","admin_propose")};r.appendChild(nt)}
+      var dc=el("button","btn o","Decline");dc.onclick=function(){setSt(b,"Declined","Declined. Tap Message on WhatsApp to tell them.")};r.appendChild(dc)}
     if(b.status==="Confirmed"&&pd(b.day)>=today){if(one){var mv=el("button","btn o","Move");mv.onclick=function(){picker(b,ci,"Moved.","admin_move")};r.appendChild(mv)}
       var cn=el("button","btn o","Cancel");cn.onclick=function(){setSt(b,"Cancelled","Cancelled.")};r.appendChild(cn)}
     if(b.status==="New time proposed")r.appendChild(el("small","","Suggested "+fmt(pd(b.proposed_day))+" · "+(b.proposed_times||[]).join(" + ")+". Waiting for the client."));
-    if(b.status==="Change requested"){r.appendChild(el("small","","Wants "+fmt(pd(b.proposed_day))+" · "+(b.proposed_times||[]).join(" + ")));var ya=el("button","btn","Accept change");ya.onclick=function(){act(rpc("admin_resolve_change",{p_id:b.id,p_accept:true}),"Change accepted.")};var na=el("button","btn o","Decline change");na.onclick=function(){act(rpc("admin_resolve_change",{p_id:b.id,p_accept:false}),"Change declined.")};r.appendChild(ya);r.appendChild(na)}
-    ci.appendChild(r);k.appendChild(cb);if(OPEN[b.id])ensure();c.appendChild(k)});Array.prototype.forEach.call(c.querySelectorAll(".card"),function(x,i){x.style.animationDelay=Math.min(i,8)*70+"ms"});if(FILT==="History"){var mo=el("button","btn o","Show 30 more days");mo.onclick=function(){HIST+=30;go()};c.appendChild(mo);var hn=el("p","cap","Older bookings stay saved in the database.");hn.style.marginTop="12px";c.appendChild(hn)}}
+    if(b.status==="Change requested"){r.appendChild(el("small","","Wants "+fmt(pd(b.proposed_day))+" · "+(b.proposed_times||[]).join(" + ")));var ya=el("button","btn","Accept change");ya.onclick=function(){act(rpc("admin_resolve_change",{p_id:b.id,p_accept:true}),"Change accepted. Tap Message on WhatsApp to tell them.")};var na=el("button","btn o","Decline change");na.onclick=function(){act(rpc("admin_resolve_change",{p_id:b.id,p_accept:false}),"Change declined. Tap Message on WhatsApp to tell them.")};r.appendChild(ya);r.appendChild(na)}
+    var wb=el("a","btn o","Message on WhatsApp");wb.href="https://wa.me/"+waNum(b.phone)+"?text="+encodeURIComponent(waText(b));wb.target="_blank";wb.rel="noopener";wb.style.cssText="text-decoration:none;display:inline-flex;align-items:center";r.appendChild(wb);ci.appendChild(r);k.appendChild(cb);if(OPEN[b.id])ensure();c.appendChild(k)});Array.prototype.forEach.call(c.querySelectorAll(".card"),function(x,i){x.style.animationDelay=Math.min(i,8)*70+"ms"});if(FILT==="History"){var mo=el("button","btn o","Show 30 more days");mo.onclick=function(){HIST+=30;go()};c.appendChild(mo);var hn=el("p","cap","Older bookings stay saved in the database.");hn.style.marginTop="12px";c.appendChild(hn)}}
 
 
 function mins(t){var p=t.split(":");return +p[0]*60+ +p[1]}
@@ -191,39 +197,39 @@ function pricesCard(c){var card=el("div","card"),box=el("div","");card.appendChi
   function start(items,on,noteV){var orig=JSON.parse(JSON.stringify(items)),ps=el("p","cap"),prev=el("div","");
     var note=null;
     function paint(){box.innerHTML="";
-      box.appendChild(el("label","","Show prices on the site"));var sw=el("div","chips");
-      [[true,"Shown"],[false,"Hidden"]].forEach(function(o){var b=el("button","chip",o[1]);b.type="button";b.setAttribute("aria-pressed",on===o[0]);b.onclick=function(){on=o[0];Array.prototype.forEach.call(sw.children,function(k){k.setAttribute("aria-pressed",k===b)})};sw.appendChild(b)});box.appendChild(sw);
-      box.appendChild(el("label","","Note under the list (leave as is for the standard wording)"));note=el("textarea");note.maxLength=400;note.value=noteV;note.placeholder="Prices are in kwacha. The final price depends on length, design and extras, and I’ll confirm it when I accept your booking.";note.oninput=function(){noteV=note.value};box.appendChild(note);autoTA(note);
+      box.appendChild(el("label","","Show my prices on the website"));var sw=el("div","chips");
+      [[true,"Yes"],[false,"No"]].forEach(function(o){var b=el("button","chip",o[1]);b.type="button";b.setAttribute("aria-pressed",on===o[0]);b.onclick=function(){on=o[0];Array.prototype.forEach.call(sw.children,function(k){k.setAttribute("aria-pressed",k===b)})};sw.appendChild(b)});box.appendChild(sw);
+      box.appendChild(el("label","","Message under the prices (optional)"));note=el("textarea");note.maxLength=400;note.value=noteV;note.placeholder="Prices are in kwacha. The final price depends on length, design and extras, and I’ll confirm it when I accept your booking.";note.oninput=function(){noteV=note.value};box.appendChild(note);autoTA(note);
       // raise-all tool
-      var bt=el("div","card");bt.style.background="var(--bg)";bt.appendChild(el("h3","","Raise or lower prices"));
+      var bt=el("div","card");bt.style.background="var(--bg)";bt.appendChild(el("h3","","Change all prices at once"));bt.appendChild(el("p","cap","For example, raise everything by 10% when costs go up. You can look at the new prices first. Nothing changes on the website until you press Save prices at the bottom."));
       var cats=[];items.forEach(function(it){if(cats.indexOf(it.category)<0)cats.push(it.category)});
       var ty=el("select"),vl=el("input"),rd=el("select"),sc=el("select");
-      [["pct","Percent (%)"],["amt","Amount (MK)"]].forEach(function(o){var p=el("option","",o[1]);p.value=o[0];ty.appendChild(p)});
-      vl.type="number";vl.placeholder="e.g. 10 or 2000 (use - to lower)";
-      [["1","Don’t round"],["500","Round to nearest MK500"],["1000","Round to nearest MK1,000"]].forEach(function(o){var p=el("option","",o[1]);p.value=o[0];rd.appendChild(p)});rd.value="500";
-      var all=el("option","","All prices");all.value="";sc.appendChild(all);cats.forEach(function(cn){var p=el("option","",cn);p.value=cn;sc.appendChild(p)});
-      [["How much changes",ty],["Value",vl],["Rounding",rd],["Applies to",sc]].forEach(function(r){bt.appendChild(el("label","",r[0]));bt.appendChild(r[1])});
+      [["pct","By a percentage, like 10%"],["amt","By an amount in MK, like 2,000"]].forEach(function(o){var p=el("option","",o[1]);p.value=o[0];ty.appendChild(p)});
+      vl.type="number";vl.placeholder="Type a number. Use a minus to lower prices.";
+      [["1","Leave as it is"],["500","To the nearest MK500"],["1000","To the nearest MK1,000"]].forEach(function(o){var p=el("option","",o[1]);p.value=o[0];rd.appendChild(p)});rd.value="500";
+      var all=el("option","","All my prices");all.value="";sc.appendChild(all);cats.forEach(function(cn){var p=el("option","",cn);p.value=cn;sc.appendChild(p)});
+      [["1. How do you want to change them?",ty],["2. By how much?",vl],["3. Round the new prices?",rd],["4. Which prices?",sc]].forEach(function(r){bt.appendChild(el("label","",r[0]));bt.appendChild(r[1])});
       function calc(){var v=+vl.value,r=+rd.value,out=[];if(!v)return out;items.forEach(function(it){if(sc.value&&it.category!==sc.value)return;var n=ty.value==="pct"?it.price*(1+v/100):it.price+v;n=Math.max(0,Math.round(n/r)*r);if(n!==it.price)out.push({it:it,n:n})});return out}
-      var pb=el("button","btn o","Preview"),ab=el("button","btn","Apply to the list below");ab.disabled=true;
+      var pb=el("button","btn o","See the new prices"),ab=el("button","btn","Use these new prices");ab.disabled=true;
       pb.onclick=function(){var ch=calc();prev.innerHTML="";ab.disabled=!ch.length;if(!ch.length){prev.appendChild(el("p","cap","No prices would change."));return}
         ch.slice(0,10).forEach(function(x){var r=el("div","kv");r.appendChild(el("span","",x.it.name+" ("+x.it.category+")"));r.appendChild(el("b","",money(x.it.price)+" → "+money(x.n)));prev.appendChild(r)});
         if(ch.length>10)prev.appendChild(el("p","cap","+ "+(ch.length-10)+" more"));prev.appendChild(el("p","cap","Nothing is saved until you press Save prices at the bottom."))};
-      ab.onclick=function(){calc().forEach(function(x){x.it.price=x.n});paint();ps.textContent="Applied. Check the list, then press Save prices."};
+      ab.onclick=function(){calc().forEach(function(x){x.it.price=x.n});paint();ps.textContent="Done. Check the list below, then press Save prices to put it on the website."};
       var rw=el("div","row");rw.appendChild(pb);rw.appendChild(ab);bt.appendChild(rw);bt.appendChild(prev);box.appendChild(bt);
       // list
       var map={},ord=[];items.forEach(function(it){if(!map[it.category]){map[it.category]=[];ord.push(it.category)}map[it.category].push(it)});
       function mv(it,d){var idx=items.indexOf(it),j=idx+d;while(j>=0&&j<items.length&&items[j].category!==it.category)j+=d;if(j<0||j>=items.length)return;var t=items[j];items[j]=it;items[idx]=t;paint()}
-      ord.forEach(function(cat){var g=el("div","card");g.style.background="var(--bg)";var ci=el("input");ci.value=cat;ci.maxLength=40;ci.style.fontWeight="600";ci.onchange=function(){var nv=ci.value.trim()||cat;map[cat].forEach(function(it){it.category=nv});paint()};g.appendChild(ci);
+      ord.forEach(function(cat){var g=el("div","card");g.style.background="var(--bg)";var ci=el("input");ci.value=cat;ci.maxLength=40;ci.placeholder="Group name";ci.style.fontWeight="600";ci.onchange=function(){var nv=ci.value.trim()||cat;map[cat].forEach(function(it){it.category=nv});paint()};g.appendChild(ci);
         map[cat].forEach(function(it){var r=el("div","prc"),l1=el("div","l1"),l2=el("div","l2");
           var ni=el("input");ni.placeholder="Name";ni.maxLength=80;ni.value=it.name;ni.oninput=function(){it.name=ni.value};
           var pi=el("input");pi.type="number";pi.min=0;pi.setAttribute("inputmode","numeric");pi.value=it.price;pi.oninput=function(){it.price=Math.max(0,Math.round(+pi.value||0))};
           l1.appendChild(ni);l1.appendChild(pi);
-          [["Indent","variant"],["+","plus"],["From","from_price"],["Hide","hidden"]].forEach(function(f){var b=el("button","chip",f[0]);b.type="button";b.setAttribute("aria-pressed",!!it[f[1]]);b.onclick=function(){it[f[1]]=!it[f[1]];b.setAttribute("aria-pressed",!!it[f[1]])};l2.appendChild(b)});
-          var up=el("button","btn o","↑"),dn=el("button","btn o","↓"),rm=el("button","btn o","✕");up.setAttribute("aria-label","Move up");dn.setAttribute("aria-label","Move down");rm.setAttribute("aria-label","Remove");
+          [["Sub-item","variant"],["Add-on","plus"],["“From” price","from_price"],["Hide","hidden"]].forEach(function(f){var b=el("button","chip",f[0]);b.type="button";b.setAttribute("aria-pressed",!!it[f[1]]);b.onclick=function(){it[f[1]]=!it[f[1]];b.setAttribute("aria-pressed",!!it[f[1]])};l2.appendChild(b)});
+          var up=el("button","btn o","↑"),dn=el("button","btn o","↓"),rm=el("button","btn o","Delete");up.setAttribute("aria-label","Move up");dn.setAttribute("aria-label","Move down");rm.setAttribute("aria-label","Remove");
           up.onclick=function(){mv(it,-1)};dn.onclick=function(){mv(it,1)};rm.onclick=function(){items.splice(items.indexOf(it),1);paint()};l2.appendChild(up);l2.appendChild(dn);l2.appendChild(rm);r.appendChild(l1);r.appendChild(l2);g.appendChild(r)});
-        var ad=el("button","btn o","Add an item to "+cat);ad.style.marginTop="10px";ad.onclick=function(){var last=items.lastIndexOf(map[cat][map[cat].length-1]);items.splice(last+1,0,{category:cat,name:"",price:0,variant:false,plus:false,from_price:false,hidden:false});paint()};g.appendChild(ad);box.appendChild(g)});
-      var ac=el("button","btn o","Add a category");ac.onclick=function(){items.push({category:"New category",name:"",price:0,variant:false,plus:false,from_price:false,hidden:false});paint()};box.appendChild(ac);
-      box.appendChild(el("p","cap","Indent shows a line under the one above it. + shows it as an add-on (+MK10,000). From shows “from MK…”. Hide keeps it saved but off the site."));
+        var ad=el("button","btn o","+ Add a price to "+cat);ad.style.marginTop="10px";ad.onclick=function(){var last=items.lastIndexOf(map[cat][map[cat].length-1]);items.splice(last+1,0,{category:cat,name:"",price:0,variant:false,plus:false,from_price:false,hidden:false});paint()};g.appendChild(ad);box.appendChild(g)});
+      var ac=el("button","btn o","+ Add a new group (like Hands or Feet)");ac.onclick=function(){items.push({category:"New category",name:"",price:0,variant:false,plus:false,from_price:false,hidden:false});paint()};box.appendChild(ac);
+      box.appendChild(el("p","cap","Sub-item: shows indented under the line above it. Add-on: shows as +MK… because it is added to another price. “From” price: shows “from MK…” for prices that change. Hide: keeps it saved but off the website. Press Save prices to put your changes on the website."));
       var sv=el("button","btn","Save prices");sv.style.cssText="display:block;margin-top:12px";
       sv.onclick=function(){var ok=items.filter(function(it){return it.name.trim()&&it.category.trim()});ok.forEach(function(it,k){it.position=k;it.name=it.name.trim();it.category=it.category.trim()});
         var keep={};ok.forEach(function(it){if(it.id)keep[it.id]=1});var del=orig.filter(function(o){return !keep[o.id]}).map(function(o){return o.id}),ops=[];
@@ -313,7 +319,7 @@ function enablePush(){var m=$("nm");m.textContent="";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 var SEC="Availability",SECS=[["Availability",availabilityCard],["Hours",hoursCard],["Prices",pricesCard],["Page text",textCard],["Cards & FAQ",cardsCard],["Photos",photosCard],["Festive",festiveCard],["Account",accountCard]];
 var MSEC=null,CHEV='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
-SDESC={"Availability":"Block time off for lunch or a day away","Hours":"Start times and working days","Prices":"Your price list, with a raise-all tool","Page text":"About me, the Find me box and address","Cards & FAQ":"About tags, How it works, reviews and questions","Festive":"Seasonal looks for the landing page","Photos":"Banner, services, gallery and About photo","Account":"Appearance, backup, alerts and your password"};
+SDESC={"Availability":"Block time off for lunch or a day away","Hours":"Start times and working days","Prices":"Your price list. Change prices or raise them all at once.","Page text":"About me, the Find me box and address","Cards & FAQ":"About tags, How it works, reviews and questions","Festive":"Seasonal looks for the landing page","Photos":"Banner, services, gallery and About photo","Account":"Appearance, backup, alerts and your password"};
 function mobileSettings(c,today){
   if(!MSEC){SECS.forEach(function(s,i){var r=el("button","srow");r.type="button";var d=el("div","");d.appendChild(el("b","",s[0]));d.appendChild(el("small","",SDESC[s[0]]));r.appendChild(d);var cv=el("span","chev2");cv.innerHTML=CHEV;r.appendChild(cv);r.style.animationDelay=(i*60)+"ms";r.onclick=function(){dir="r";MSEC=s[0];go();window.scrollTo(0,0)};c.appendChild(r)});return}
   var bk=el("button","sback","‹  Settings");bk.type="button";bk.onclick=function(){dir="l";MSEC=null;go();window.scrollTo(0,0)};c.appendChild(bk);

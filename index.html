@@ -17,9 +17,9 @@
   <div class="hero"><div class="w"><h1>Nails, done beautifully</h1><p>Gel, acrylics, pedicures and lashes. Pick a time that suits you, no sign-up needed.</p><button class="btn" data-go="book">Book your slot</button><a class="hlink" id="seePrices" href="#prices" hidden>See prices</a></div></div>
   <div class="w">
     <section><h2>Services</h2><div class="tiles"><div class="tile" style="--img:url(images/gel.jpg)"><span>Gel</span></div><div class="tile" style="--img:url(images/acrylic.jpg)"><span>Acrylic</span></div><div class="tile" style="--img:url(images/pedicure.jpg)"><span>Pedicure</span></div><div class="tile" style="--img:url(images/lashes.jpg)"><span>Lashes</span></div></div></section>
-    <section id="prices" hidden><h2>Prices</h2><div id="priceList"></div><p class="fine" id="priceNote" style="text-align:left"></p></section>
     <section><h2>How it works</h2><div class="how"><div class="card"><b>1. Choose</b><br>Pick your service, a day and a free time.</div><div class="card"><b>2. Request</b><br>Send it with your name and number. No sign-up.</div><div class="card"><b>3. Confirmed</b><br>Hazel confirms, and your private link shows the status.</div></div></section>
     <section><h2>Gallery</h2><div class="tiles g3" id="gal"></div></section>
+    <section id="prices" hidden><h2>Prices</h2><div id="priceList"></div><p class="fine" id="priceNote" style="text-align:left"></p></section>
     <section id="reviews" hidden><h2>Reviews</h2><div class="revs" id="revs"></div></section>
     <section id="book"><h2>Book</h2>
       <div class="step" data-s="1"><label>Service</label><div class="chips" id="svc"></div>
@@ -216,7 +216,7 @@ function renderPrices(){var sec=$("prices");if(PRON==="0"||!PITEMS.length){sec.h
   cats.forEach(function(cat,k){var d=el("details","pdet"),s=el("summary"),ps=map[cat],base=ps.filter(function(p){return !p.plus}).map(function(p){return p.price}),mn=base.length?Math.min.apply(null,base):null;
     s.appendChild(el("span","",cat));if(mn!=null)s.appendChild(el("small","","from MK"+mn.toLocaleString("en-US")));d.appendChild(s);
     var body=el("div","plist");ps.forEach(function(p){var r=el("div","pr"+(p.variant?" v":""));r.appendChild(el("span","nm",p.name));r.appendChild(el("span","dots"));r.appendChild(el("span","pv",mk(p.price,p)));body.appendChild(r)});
-    d.appendChild(body);if(k===0)d.open=true;box.appendChild(d)});
+    d.appendChild(body);box.appendChild(d)});
   var up="";if(PUPD){var q=PUPD.split("-");if(q.length===3)up=" Prices updated "+(+q[2])+" "+MN[+q[1]-1]+" "+q[0]+"."}
   $("priceNote").textContent=(PNOTE||"Prices are in kwacha. The final price depends on length, design and extras, and I’ll confirm it when I accept your booking.")+up;sec.hidden=false;$("seePrices").hidden=false}
 fetch(CFG.SB_URL+"/rest/v1/price_items?select=category,name,price,variant,plus,from_price&order=position.asc",{headers:{apikey:CFG.SB_KEY}}).then(function(r){return r.ok?r.json():[]}).then(function(rows){PITEMS=rows;renderPrices()}).catch(function(){});
