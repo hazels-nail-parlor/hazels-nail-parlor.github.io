@@ -7,13 +7,16 @@
 <link rel="manifest" href="admin.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="theme-color" content="#6b1d2f">
 <script>(function(){var d=document.documentElement,m="auto";try{m=localStorage.getItem("hz_theme")||"auto"}catch(e){}var q=matchMedia("(prefers-color-scheme:dark)");
 function ap(){var dk=m==="dark"||(m==="auto"&&q.matches);d.setAttribute("data-theme",dk?"dark":"light");var t=document.querySelector('meta[name="theme-color"]');if(t)t.content=dk?"#150f11":"#6b1d2f"}
-window.hzTheme=function(x){m=x;try{localStorage.setItem("hz_theme",x)}catch(e){}ap()};window.hzMode=function(){return m};
+window.hzWipe=function(fn,ev){var rm=matchMedia("(prefers-reduced-motion:reduce)").matches;if(!document.startViewTransition||rm){fn();return}
+var x=ev&&ev.clientX!=null?ev.clientX:innerWidth/2,y=ev&&ev.clientY!=null?ev.clientY:innerHeight/2,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));d.classList.add("theming");var t=document.startViewTransition(fn);
+t.ready.then(function(){d.animate({clipPath:["circle(0px at "+x+"px "+y+"px)","circle("+r+"px at "+x+"px "+y+"px)"]},{duration:600,easing:"cubic-bezier(.4,0,.2,1)",pseudoElement:"::view-transition-new(root)"})});t.finished.finally(function(){d.classList.remove("theming")})};
+window.hzTheme=function(x,ev){m=x;try{localStorage.setItem("hz_theme",x)}catch(e){}hzWipe(ap,ev)};window.hzMode=function(){return m};
 var ac="";try{ac=localStorage.getItem("hz_accent")||""}catch(e){}if(ac)d.style.setProperty("--acc",ac);
 window.hzAccent=function(x){if(x!==undefined){ac=x;try{localStorage.setItem("hz_accent",x)}catch(e){}if(x)d.style.setProperty("--acc",x);else d.style.removeProperty("--acc")}return ac};ap();
 if(q.addEventListener)q.addEventListener("change",function(){if(m==="auto")ap()})})();</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hazel">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <header><div class="logo" id="logo"></div><button class="btn o" id="out" hidden>Sign out</button></header>
@@ -294,7 +297,7 @@ function availabilityCard(c,today){var card=el("div","card");card.appendChild(el
   card.appendChild(el("p","cap","Tap a free time to block it (lunch, a day off). Tap a blocked time to open it again. Blocked times disappear for clients."));c.appendChild(card)}
 function appearanceCard(c){var card=el("div","card"),row=el("div","chips");card.appendChild(el("h2","","Appearance"));
   [["auto","Auto"],["light","Light"],["dark","Dark"]].forEach(function(o){var b=el("button","chip",o[1]);b.type="button";b.setAttribute("aria-pressed",hzMode()===o[0]);
-    b.onclick=function(){hzTheme(o[0]);Array.prototype.forEach.call(row.children,function(k){k.setAttribute("aria-pressed",k===b)})};row.appendChild(b)});
+    b.onclick=function(ev){hzTheme(o[0],ev);Array.prototype.forEach.call(row.children,function(k){k.setAttribute("aria-pressed",k===b)})};row.appendChild(b)});
   card.appendChild(row);card.appendChild(el("p","cap","Auto follows your phone or computer setting."));
   card.appendChild(el("h3","","Accent colour (dark mode)"));var sw=el("div","swatches");
   [["Rose","#c97b93"],["Blush","#e6a4b8"],["Fuchsia","#e0527f"],["Gold","#d9b66b"],["Lavender","#a99be0"],["Sage","#8fc1a9"],["Teal","#5fb3b3"]].forEach(function(o){var b=el("button","sw");b.type="button";b.style.background=o[1];b.title=o[0];b.setAttribute("aria-label",o[0]);b.setAttribute("aria-pressed",(hzAccent()||"#c97b93")===o[1]);

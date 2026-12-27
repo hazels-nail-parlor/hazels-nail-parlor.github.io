@@ -5,11 +5,13 @@
 <title>Your booking</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf3ea">
+<script src="theme.js?v=1"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
-<header><a class="logo" id="logo" href="./" style="text-decoration:none"></a><a class="btn o" href="./" style="text-decoration:none;display:inline-flex;align-items:center">Home</a></header>
+<header><a class="logo" id="logo" href="./" style="text-decoration:none"></a><div class="hr"><button class="tbtn" id="themeBtn" type="button" onclick="hzToggle(event)"></button><a class="btn o" href="./" style="text-decoration:none;display:inline-flex;align-items:center">Home</a></div></header>
 <main><div class="w" style="padding-top:12px"><h2>Your booking</h2><div id="st"></div>
 <p class="note">Keep this link. It works on any phone. Lost it? Use Find my booking on the home page with your reference code and phone number.</p></div></main>
 <script src="config.js?v=7"></script><script src="api.js?v=7"></script>
@@ -18,6 +20,7 @@ function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null
 $("logo").innerHTML='<svg viewBox="0 0 34 44" fill="none"><path d="M17 2C10 2 5 12 5 24c0 10 5 18 12 18s12-8 12-18C29 12 24 2 17 2Z" stroke="#6b1d2f" stroke-width="2.5"/><path d="M12 14c.6-3 2.2-5.5 4-6.6" stroke="#b8914a" stroke-width="2.5" stroke-linecap="round"/></svg><span class="wm2">Nailed<small>by Hazel</small></span>';
 var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 var T=new URLSearchParams(location.search).get("t");try{if(!T)T=localStorage.getItem("hz_token")}catch(e){}
+var NEW=new URLSearchParams(location.search).get("new")==="1";
 var CF={slot_times:["10:00","12:00","14:00","16:00"],work_days:[2,3,4,5,6],cutoff_hours:24,days_ahead:28},B=null,armed=false,OPENP=false,FLASH="";
 function p2(n){return(n<10?"0":"")+n}
 function iso(d){return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
@@ -56,7 +59,9 @@ function draw(b){var c=$("st");c.innerHTML="";OPENP=false;
     $("fgo").onclick=function(){$("fe").textContent="";rpc("find_booking",{p_ref:$("fr").value,p_phone:$("fp").value}).then(function(tok){if(tok){T=tok;try{localStorage.setItem("hz_token",tok)}catch(e){}history.replaceState(null,"","?t="+tok);load()}else $("fe").textContent="No booking found. Check the code and phone number."}).catch(function(e){$("fe").textContent=e.message==="too_many"?"Too many tries. Please wait a few minutes.":"Something went wrong. Please try again."})};return}
   if(FLASH){c.appendChild(el("p","note",FLASH));FLASH=""}
   var st=b.status,bad=st==="Declined"||st==="Cancelled";
-  var h=el("div","sthero");h.appendChild(el("span","badge "+bcls(st),st));h.appendChild(el("h3","",MSG[st][0]));h.appendChild(el("p","",MSG[st][1]));h.appendChild(el("div","ref",b.ref));c.appendChild(h);
+  var showNew=NEW&&st==="Pending";NEW=false;var h=el("div","sthero");
+  if(showNew){var okm=el("div","okmark");okm.innerHTML='<svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#e2c27e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24"/><path d="M21 33l8 8 15-17"/></svg>';h.appendChild(okm);try{history.replaceState(null,"","?t="+T)}catch(x){}}
+  h.appendChild(el("span","badge "+bcls(st),st));h.appendChild(el("h3","",MSG[st][0]));h.appendChild(el("p","",MSG[st][1]));h.appendChild(el("div","ref",b.ref));c.appendChild(h);
   if(!bad){var sp=el("div","steps"),cl=st==="Confirmed"?["done","done","cur"]:["done","cur",""];["Requested","Confirmed","Appointment"].forEach(function(t,i){sp.appendChild(el("div",cl[i],t))});c.appendChild(sp)}
   var prop=b.proposed_day&&(st==="New time proposed"||st==="Change requested");
   var rows=[["Service",b.service+(b.service2?" + "+b.service2:"")]];

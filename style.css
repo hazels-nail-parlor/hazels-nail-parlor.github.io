@@ -184,3 +184,35 @@ details.pdet[open] summary::after{transform:rotate(225deg);margin-top:3px}
 select{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:13px 14px;font:inherit;font-size:16px;color:inherit;margin-bottom:14px}
 .prc{padding:10px 0;border-top:1px solid var(--line)}.prc .l1{display:flex;gap:8px}.prc .l1 input{margin:0}.prc .l1 input:last-child{flex:0 0 112px}
 .prc .l2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.prc .chip,.prc .btn{min-height:36px;padding:4px 12px;font-size:13px}
+
+/* ---- page fade, wipe, hero zoom ---- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation-duration:.2s}::view-transition-new(root){animation-duration:.28s}
+html.theming::view-transition-old(root),html.theming::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.theming::view-transition-old(root){z-index:1}html.theming::view-transition-new(root){z-index:2}
+.hero::before{animation:kb 9s ease-out forwards}@keyframes kb{to{transform:scale(1.07)}}
+/* ---- details, sticky, viewer, success ---- */
+details.pdet.closing summary::after{transform:rotate(45deg);margin-top:-3px}
+.sticky{display:inline-flex;align-items:center;transition:padding .25s}.sticky svg{flex:none}
+.sticky span{display:inline-block;max-width:110px;overflow:hidden;white-space:nowrap;margin-left:8px;transition:max-width .3s,opacity .2s,margin .3s}
+.sticky.mini span{max-width:0;opacity:0;margin-left:0}.sticky.mini{padding:12px 14px}
+.lb{touch-action:none;user-select:none;-webkit-user-select:none}.lb img{touch-action:none;-webkit-user-drag:none}
+.lbc{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;color:#f6ead2;font:500 13px "DM Sans",sans-serif;opacity:.85;pointer-events:none}
+.okmark{display:grid;place-items:center;margin-bottom:6px}
+.okmark circle{stroke-dasharray:151;stroke-dashoffset:151;animation:draw .7s .1s ease forwards}.okmark path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .4s .65s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.steps .done::after,.steps .cur::after{transform-origin:left;animation:fillx .7s .3s ease both}@keyframes fillx{from{transform:scaleX(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.hero::before{animation:none}.sticky span,.sticky{transition:none}.okmark circle,.okmark path{animation:none;stroke-dashoffset:0}.steps .done::after,.steps .cur::after{animation:none}}
+/* ---- toggle button ---- */
+.hr{display:flex;align-items:center;gap:8px}
+.tbtn{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:inline-grid;place-items:center;cursor:pointer;padding:0}
+/* ---- client dark theme: warm near-black with gold ---- */
+html[data-ctheme="dark"]{color-scheme:dark;--bg:#140e10;--card:#201719;--ink:#f4ebe3;--mute:#b6a59d;--line:#3a2d31;--wine:#d9b66b;--gold:#d9b66b;--on:#1b1208}
+html[data-ctheme="dark"] .logo svg path{stroke:#d9b66b}
+html[data-ctheme="dark"] .badge{background:#3d3118;color:#f1d9a4}
+html[data-ctheme="dark"] .badge.ok{background:#1d3a1f;color:#bfe3bb}
+html[data-ctheme="dark"] .badge.no{background:#4a1f21;color:#ffb4ad}
+html[data-ctheme="dark"] .badge.nt{background:#1d2c46;color:#bcd2f5}
+html[data-ctheme="dark"] .sk{background:linear-gradient(90deg,var(--line) 25%,#2c2226 50%,var(--line) 75%);background-size:200% 100%}
+html[data-ctheme="dark"] .err{color:#ff9d94}
+html[data-ctheme="dark"] .card a.btn:not(.o){color:var(--on)}
